@@ -1,0 +1,1374 @@
+{
+  "benchmarkStations": 300,
+  "walkthrough": {
+    "stationId": "ST-0037",
+    "alertTs": "2025-01-30T20:55:00Z",
+    "peakC": 76.35
+  },
+  "summary": {
+    "stations_total": 6,
+    "stations_online": 6,
+    "stations_online_pct": 100.0,
+    "energy_today_kwh": 2101.8476,
+    "as_of": "2025-01-30T23:55:00Z"
+  },
+  "alerts": [
+    {
+      "alert_id": 1541,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-31T00:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1540,
+      "station_id": "ST-0077",
+      "alert_ts": "2025-01-31T00:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1537,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T23:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1531,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T22:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1520,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T21:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 15,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T20:55:00Z",
+      "source": "rule",
+      "alert_type": "overheat",
+      "status": "open"
+    },
+    {
+      "alert_id": 46,
+      "station_id": "ST-0156",
+      "alert_ts": "2025-01-30T18:05:00Z",
+      "source": "rule",
+      "alert_type": "overheat",
+      "status": "open"
+    },
+    {
+      "alert_id": 1479,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T18:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1472,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T17:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1471,
+      "station_id": "ST-0077",
+      "alert_ts": "2025-01-30T17:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1467,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T16:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1465,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T16:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1461,
+      "station_id": "ST-0077",
+      "alert_ts": "2025-01-30T15:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 45,
+      "station_id": "ST-0156",
+      "alert_ts": "2025-01-30T14:05:00Z",
+      "source": "rule",
+      "alert_type": "overheat",
+      "status": "open"
+    },
+    {
+      "alert_id": 23,
+      "station_id": "ST-0063",
+      "alert_ts": "2025-01-30T14:05:00Z",
+      "source": "rule",
+      "alert_type": "overheat",
+      "status": "open"
+    },
+    {
+      "alert_id": 1450,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T12:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1444,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T11:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1433,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T10:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1427,
+      "station_id": "ST-0037",
+      "alert_ts": "2025-01-30T09:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    },
+    {
+      "alert_id": 1412,
+      "station_id": "ST-0105",
+      "alert_ts": "2025-01-30T05:00:00Z",
+      "source": "model",
+      "alert_type": "hourly_anomaly",
+      "status": "open"
+    }
+  ],
+  "health": [
+    {
+      "station": {
+        "station_id": "ST-0037",
+        "station_type": "DC fast",
+        "rated_kw": 150.0,
+        "site": "Site 08",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.8,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.89,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.97,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 27.217333333333332,
+          "max_temp_c": 37.12,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 55.14566666666666,
+          "max_temp_c": 39.95,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.35,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.87,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.48,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 68.46475,
+          "max_temp_c": 42.79,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 91.56416666666667,
+          "max_temp_c": 40.19,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 36.94925,
+          "max_temp_c": 39.02,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.45,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.99,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.82,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 72.97775,
+          "max_temp_c": 39.88,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 67.81233333333333,
+          "max_temp_c": 38.6,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 49.88091666666667,
+          "max_temp_c": 38.52,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.56,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 56.16083333333333,
+          "max_temp_c": 39.48,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 19.429166666666667,
+          "max_temp_c": 36.44,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 65.6535,
+          "max_temp_c": 70.7,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 41.91524999999999,
+          "max_temp_c": 76.35,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 93.18641666666667,
+          "max_temp_c": 41.1,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.02,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": 1537,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T23:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1531,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T22:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1520,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T21:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 15,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T20:55:00Z",
+          "source": "rule",
+          "alert_type": "overheat",
+          "status": "open"
+        },
+        {
+          "alert_id": 1465,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T16:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1433,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T10:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1427,
+          "station_id": "ST-0037",
+          "alert_ts": "2025-01-30T09:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "station": {
+        "station_id": "ST-0063",
+        "station_type": "Level 2",
+        "rated_kw": 11.0,
+        "site": "Site 13",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.91,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.34,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.46,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.32,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.91,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.13,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.51,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 6.486083333333334,
+          "max_temp_c": 36.12,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 1.0875833333333333,
+          "max_temp_c": 36.44,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 3.8891666666666667,
+          "max_temp_c": 42.05,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 3.8609166666666663,
+          "max_temp_c": 41.29,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.7,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.84,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.85,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 76.44,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.03,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.95,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 3.802166666666667,
+          "max_temp_c": 40.61,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.52,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.54,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.49,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.23,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.04,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 6.743083333333334,
+          "max_temp_c": 41.85,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": 23,
+          "station_id": "ST-0063",
+          "alert_ts": "2025-01-30T14:05:00Z",
+          "source": "rule",
+          "alert_type": "overheat",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "station": {
+        "station_id": "ST-0077",
+        "station_type": "DC fast",
+        "rated_kw": 100.0,
+        "site": "Site 16",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.73,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 17.483833333333333,
+          "max_temp_c": 37.66,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 22.814999999999998,
+          "max_temp_c": 38.55,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 40.726333333333336,
+          "max_temp_c": 38.5,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.16,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.5,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.94,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.93,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.63,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 41.00066666666667,
+          "max_temp_c": 39.5,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 38.65263636363637,
+          "max_temp_c": 39.1,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.87,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.18,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.33,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 71.64475,
+          "max_temp_c": 44.34,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 39.30675,
+          "max_temp_c": 43.52,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 93.30525,
+          "max_temp_c": 43.23,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.96,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 10.28525,
+          "max_temp_c": 37.21,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 10.120416666666666,
+          "max_temp_c": 36.22,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.39,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.49,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.89,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 71.09925,
+          "max_temp_c": 44.26,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": 1540,
+          "station_id": "ST-0077",
+          "alert_ts": "2025-01-31T00:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1471,
+          "station_id": "ST-0077",
+          "alert_ts": "2025-01-30T17:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1461,
+          "station_id": "ST-0077",
+          "alert_ts": "2025-01-30T15:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "station": {
+        "station_id": "ST-0105",
+        "station_type": "DC fast",
+        "rated_kw": 150.0,
+        "site": "Site 21",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 47.802666666666674,
+          "max_temp_c": 39.04,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.8,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.56,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.79,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 55.60008333333334,
+          "max_temp_c": 38.13,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.8,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.94,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.08,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.71,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 54.28458333333334,
+          "max_temp_c": 39.48,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 117.40291666666667,
+          "max_temp_c": 41.84,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 102.832,
+          "max_temp_c": 42.35,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.02,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.98,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 15.060416666666667,
+          "max_temp_c": 33.47,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 84.79575000000001,
+          "max_temp_c": 41.8,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 109.88324999999999,
+          "max_temp_c": 41.9,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 77.40374999999999,
+          "max_temp_c": 36.08,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.34,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.68,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.79,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.59,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.76,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 55.61733333333334,
+          "max_temp_c": 41.54,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": 1541,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-31T00:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1479,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T18:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1472,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T17:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1467,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T16:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1450,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T12:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1444,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T11:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        },
+        {
+          "alert_id": 1412,
+          "station_id": "ST-0105",
+          "alert_ts": "2025-01-30T05:00:00Z",
+          "source": "model",
+          "alert_type": "hourly_anomaly",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "station": {
+        "station_id": "ST-0121",
+        "station_type": "DC fast",
+        "rated_kw": 50.0,
+        "site": "Site 25",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 15.05175,
+          "max_temp_c": 43.77,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.71,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.23,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.51,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 22.841333333333335,
+          "max_temp_c": 38.76,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 2.889416666666667,
+          "max_temp_c": 38.4,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.7,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.78,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.75,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 20.996166666666667,
+          "max_temp_c": 40.27,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 3.4263333333333335,
+          "max_temp_c": 35.14,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.19,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.17,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 24.87,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.63,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.76,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.67,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 24.642083333333332,
+          "max_temp_c": 36.28,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 15.664666666666667,
+          "max_temp_c": 43.94,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.92,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 28.674666666666667,
+          "max_temp_c": 41.89,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.44,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 29.398083333333332,
+          "max_temp_c": 39.71,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 13.157333333333334,
+          "max_temp_c": 38.68,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "station": {
+        "station_id": "ST-0156",
+        "station_type": "Level 2",
+        "rated_kw": 19.0,
+        "site": "Site 32",
+        "status": "online",
+        "last_heartbeat": "2025-01-30T23:55:00Z"
+      },
+      "series": [
+        {
+          "hour": "2025-01-30T00:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.73,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T01:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 25.88,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T02:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.63,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T03:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.68,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T04:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.63,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T05:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.13,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T06:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.45,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T07:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.22,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T08:00:00Z",
+          "avg_power_kw": 11.70725,
+          "max_temp_c": 41.47,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T09:00:00Z",
+          "avg_power_kw": 9.838,
+          "max_temp_c": 37.66,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T10:00:00Z",
+          "avg_power_kw": 9.067916666666667,
+          "max_temp_c": 38.98,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T11:00:00Z",
+          "avg_power_kw": 7.48425,
+          "max_temp_c": 38.22,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T12:00:00Z",
+          "avg_power_kw": 6.1634166666666665,
+          "max_temp_c": 39.77,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T13:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.44,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T14:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 76.49,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T15:00:00Z",
+          "avg_power_kw": 14.979583333333332,
+          "max_temp_c": 41.34,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T16:00:00Z",
+          "avg_power_kw": 1.1941666666666666,
+          "max_temp_c": 36.45,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T17:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.81,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T18:00:00Z",
+          "avg_power_kw": 3.2998333333333334,
+          "max_temp_c": 76.77,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T19:00:00Z",
+          "avg_power_kw": 8.334363636363635,
+          "max_temp_c": 37.65,
+          "uptime_pct": 91.66666666666667
+        },
+        {
+          "hour": "2025-01-30T20:00:00Z",
+          "avg_power_kw": 2.6796666666666664,
+          "max_temp_c": 36.93,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T21:00:00Z",
+          "avg_power_kw": 3.6209166666666666,
+          "max_temp_c": 36.73,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T22:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.43,
+          "uptime_pct": 100.0
+        },
+        {
+          "hour": "2025-01-30T23:00:00Z",
+          "avg_power_kw": 0.0,
+          "max_temp_c": 26.99,
+          "uptime_pct": 100.0
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": 46,
+          "station_id": "ST-0156",
+          "alert_ts": "2025-01-30T18:05:00Z",
+          "source": "rule",
+          "alert_type": "overheat",
+          "status": "open"
+        },
+        {
+          "alert_id": 45,
+          "station_id": "ST-0156",
+          "alert_ts": "2025-01-30T14:05:00Z",
+          "source": "rule",
+          "alert_type": "overheat",
+          "status": "open"
+        }
+      ]
+    }
+  ],
+  "quality": {
+    "finished_at": "2026-12-06T06:57:49.431055Z",
+    "status": "pass",
+    "tests": [
+      {
+        "name": "charging_events freshness",
+        "status": "pass",
+        "failures": null,
+        "message": null
+      },
+      {
+        "name": "unique_dim_station_station_id",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "not_null_dim_station_station_id",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "quarantine_rate",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "not_null_stg_events_station_id",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "not_null_stg_events_event_id",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "accepted_values_stg_events_event_type__heartbeat__session_start__session_end__fault",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "accepted_values_stg_events_status__idle__charging__faulted",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "relationships_stg_events_station_id__station_id__ref_dim_station_",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "staging_power_in_range",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "unique_stg_events_event_id",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "daily_energy_reconciliation",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      },
+      {
+        "name": "raw_row_reconciliation",
+        "status": "pass",
+        "failures": 0,
+        "message": null
+      }
+    ],
+    "quarantine": {
+      "invalid_power": 8051,
+      "missing_station_id": 5288
+    }
+  }
+}

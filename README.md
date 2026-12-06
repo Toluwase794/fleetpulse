@@ -6,6 +6,8 @@ FleetPulse simulates EV charging telemetry, loads it into PostgreSQL 16, validat
 
 The 30-day benchmark processed **2.72 million events from 300 charging stations in 93.74 seconds**. Rules detected all 75 injected incidents at 98.68% precision.
 
+**[Try the interactive demo](https://toluwase794.github.io/fleetpulse/).** Select **Inspect overheating** to see the alert and 76.35 °C spike at ST-0037, then open **View quarantine results** to see why the pipeline rejected 13,339 rows. The demo bundles one day from six simulated stations and shows the full benchmark's quality results.
+
 ![FleetPulse overview showing fleet metrics, the alert source filter, and a table of rule alerts](docs/images/fleet-overview.png)
 
 ```mermaid
@@ -59,6 +61,8 @@ npm --prefix web run dev
 Open the dashboard at [http://127.0.0.1:5173](http://127.0.0.1:5173) and the interactive API docs at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The dashboard has a fleet overview with paginated alerts, a station picker and 24-hour plots, and the latest data quality run.
 
 The alert source filter defaults to rules. Switch to **Model** or **All** to change the alert count, tables, and station chart markers. The selection follows you between the fleet overview and station detail until you reload the dashboard.
+
+To preview the standalone demo locally, run `npm --prefix web run build:demo` and then `npm --prefix web run preview`. GitHub Pages builds the demo from the committed JSON snapshot. From a loaded default benchmark with passing quality checks, run `python -m web.export_demo` to regenerate that snapshot.
 
 ### Run individual stages
 

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Activity, ArrowUpRight, BatteryCharging, CircleAlert, ClipboardCheck, Radio, Zap } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { demo, demoData } from "./demo";
 import "./styles.css";
 
 type Station = {
@@ -51,15 +52,20 @@ const labels: Record<string, string> = {
 };
 const label = (value: string) => labels[value] ?? value.replaceAll("_", " ");
 
+async function loadData<T>(path: string, signal: AbortSignal): Promise<T> {
+  if (demo) return demoData(demo, path) as T;
+  const response = await fetch("/api" + path, { signal });
+  if (!response.ok) {
+    throw new Error(response.status === 404 ? "Station not found." : "Could not load data from the FleetPulse API.");
+  }
+  return response.json() as Promise<T>;
+}
+
 function useData<T>(path: string) {
   const [state, setState] = useState<{ path: string; data?: T; error?: string }>({ path });
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api" + path, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(response.status === 404 ? "Station not found." : "Could not load data from the FleetPulse API.");
-        return response.json() as Promise<T>;
-      })
+    loadData<T>(path, controller.signal)
       .then((data) => setState({ path, data }))
       .catch((error: Error) => {
         if (!controller.signal.aborted) setState({ path, error: error.message });
@@ -135,6 +141,15 @@ function Overview({ source, onSourceChange }: AlertFilterProps) {
   return <>
     <div className="page-heading"><div><h1>Fleet overview</h1><p>Charging station health and fleet activity.</p></div>
       {data && <span className="as-of"><span /> Telemetry through {formatTime(data.as_of)}</span>}</div>
+    {demo && <aside className="demo-callout">
+      <div>
+        <h2>Overheating at {demo.walkthrough.stationId}</h2>
+        <p>The rule flagged this station at {formatTime(demo.walkthrough.alertTs)}. Its temperature peaked at {demo.walkthrough.peakC} °C.</p>
+      </div>
+      <a href={`#/stations/${demo.walkthrough.stationId}`} onClick={() => onSourceChange("rule")}>
+        Inspect overheating <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
+    </aside>}
     {data ? <section className="metrics" aria-label="Fleet metrics">
       <Metric icon={<Radio size={21} />} name="Stations online" value={number.format(data.stations_online_pct) + "%"} detail={`${data.stations_online} of ${data.stations_total} stations reporting`} />
       <Metric icon={<CircleAlert size={21} />} name="Open alerts"
@@ -165,8 +180,9 @@ function StationPicker({ stationId }: { stationId?: string }) {
   </label>;
 }
 
-function StationChart({ series, alerts, field, title, unit, color }: {
-  series: Hour[]; alerts: Alert[]; field: "avg_power_kw" | "max_temp_c"; title: string; unit: string; color: string;
+function StationChart({ series, alerts, field, title, unit, color, overheatThreshold }: {
+  series: Hour[]; alerts: Alert[]; field: "avg_power_kw" | "max_temp_c"; title: string; unit: string;
+  color: string; overheatThreshold?: number;
 }) {
   const data = series.map((hour) => ({ ...hour, time: Date.parse(hour.hour) }));
   if (!data.length) return <article className="panel"><SectionTitle title={title} /><p className="empty">No telemetry for this station.</p></article>;
@@ -182,6 +198,8 @@ function StationChart({ series, alerts, field, title, unit, color }: {
         <XAxis dataKey="time" type="number" domain={range} ticks={ticks} tickFormatter={(value) => hourLabel.format(value)} minTickGap={25} tickLine={false} axisLine={false} />
         <YAxis width={52} tickLine={false} axisLine={false} />
         <Tooltip labelFormatter={(value: number) => formatTime(value)} formatter={(value: number) => [number.format(value) + " " + unit, title]} />
+        {overheatThreshold !== undefined && <ReferenceLine y={overheatThreshold} stroke="#a95331" strokeDasharray="4 4"
+          label={{ value: `${overheatThreshold} °C threshold`, position: "insideTopRight", fill: "#8b472a" }} />}
         {marks.map((time) => <ReferenceLine key={time} x={time} stroke="#ae670a" strokeWidth={1.5} strokeDasharray="4 4" />)}
         <Line dataKey={field} stroke={color} strokeWidth={2.5} dot={false} isAnimationActive={false} />
       </LineChart></ResponsiveContainer>
@@ -195,7 +213,15 @@ function StationDetail({ stationId, source, onSourceChange }: { stationId: strin
   if (!health.data) return <Wait error={health.error} />;
   const { station, alerts, series } = health.data;
   const visibleAlerts = alertsForSource(alerts, source);
+  const walkthrough = demo?.walkthrough.stationId === stationId ? demo.walkthrough : undefined;
   return <>
+    {walkthrough && <aside className="demo-callout">
+      <div>
+        <h2>What the rule saw</h2>
+        <p>Two consecutive heartbeats exceeded 60 °C. Compare the alert marker with the {walkthrough.peakC} °C spike below.</p>
+      </div>
+      <a href="#/quality">View quarantine results <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </aside>}
     <div className="panel station-meta"><strong>{station.station_id}</strong>
       <Badge tone={station.status === "online" ? "green" : "amber"}>{station.status}</Badge>
       <span>{station.site}</span><span>{station.station_type} · {station.rated_kw} kW</span>
@@ -204,7 +230,8 @@ function StationDetail({ stationId, source, onSourceChange }: { stationId: strin
     <div className="station-alert-controls"><FilterAlerts source={source} onSourceChange={onSourceChange} /></div>
     <div className="charts">
       <StationChart series={series} alerts={visibleAlerts} field="avg_power_kw" title="Average power" unit="kW" color="#137a62" />
-      <StationChart series={series} alerts={visibleAlerts} field="max_temp_c" title="Peak temperature" unit="°C" color="#a95331" />
+      <StationChart series={series} alerts={visibleAlerts} field="max_temp_c" title="Peak temperature" unit="°C" color="#a95331"
+        overheatThreshold={walkthrough ? 60 : undefined} />
     </div>
     <section className="panel"><SectionTitle title="Open station alerts" />
       <AlertsTable key={source} alerts={visibleAlerts} source={source} local />
@@ -225,7 +252,9 @@ function DataQuality() {
   if (quality.data === undefined) return <><h1>Data quality</h1><Wait error={quality.error} /></>;
   const run = quality.data;
   return <>
-    <div className="page-heading"><div><h1>Data quality</h1><p>Latest validation results and quarantined telemetry.</p></div>
+    <div className="page-heading"><div><h1>Data quality</h1><p>{demo
+      ? "Validation and quarantined telemetry from the full 300-station benchmark."
+      : "Latest validation results and quarantined telemetry."}</p></div>
       {run && <span className="as-of">Checked {formatTime(run.finished_at)}</span>}</div>
     {run ? <div className="quality-grid">
       <section className="panel"><SectionTitle title="Validation checks" description={`${run.tests.length} checks in the latest run`} />
@@ -267,7 +296,10 @@ function App() {
         <a href="#/quality" aria-current={page === "quality" ? "page" : undefined}><ClipboardCheck size={17} />Data quality</a>
       </nav>
     </div></header>
-    <main>{page === "quality" ? <DataQuality /> : page === "stations" ? <Stations id={route.split("/")[2]} {...filter} /> : <Overview {...filter} />}</main>
+    <main>
+      {demo && <p className="demo-banner"><strong>Benchmark demo</strong> <span>{demo.health.length} of {demo.benchmarkStations} stations · Simulated telemetry</span></p>}
+      {page === "quality" ? <DataQuality /> : page === "stations" ? <Stations id={route.split("/")[2]} {...filter} /> : <Overview {...filter} />}
+    </main>
   </>;
 }
 
