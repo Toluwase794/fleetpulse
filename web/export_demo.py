@@ -1,4 +1,4 @@
-"""Export the public demo from a loaded, default FleetPulse benchmark."""
+"""Export the public demo from a loaded, default Station Pulse benchmark."""
 
 from datetime import datetime, timedelta
 import json

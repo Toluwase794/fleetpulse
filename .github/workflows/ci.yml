@@ -1,4 +1,4 @@
-name: FleetPulse CI
+name: Station Pulse CI
 on: [push, pull_request]
 
 jobs:

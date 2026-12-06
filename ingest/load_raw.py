@@ -45,6 +45,6 @@ def load(directory):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Load daily FleetPulse CSVs into PostgreSQL")
+    parser = argparse.ArgumentParser(description="Load daily Station Pulse CSVs into PostgreSQL")
     parser.add_argument("--input", type=Path, default=Path("data/raw"))
     load(parser.parse_args().input)

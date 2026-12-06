@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from ingest.db import connect
 
-app = FastAPI(title="FleetPulse", version="1.0.0")
+app = FastAPI(title="Station Pulse", version="1.0.0")
 
 
 class Station(BaseModel):

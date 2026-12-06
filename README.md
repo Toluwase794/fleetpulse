@@ -1,14 +1,14 @@
-# FleetPulse
+# Station Pulse
 
-[![FleetPulse CI](https://github.com/Toluwase794/fleetpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Toluwase794/fleetpulse/actions/workflows/ci.yml)
+[![Station Pulse CI](https://github.com/Toluwase794/station-pulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Toluwase794/station-pulse/actions/workflows/ci.yml)
 
-FleetPulse simulates EV charging telemetry, loads it into PostgreSQL 16, validates it with dbt, and serves station health, open alerts, and quality results through FastAPI and a React dashboard.
+Station Pulse simulates EV charging telemetry, loads it into PostgreSQL 16, validates it with dbt, and serves station health, open alerts, and quality results through FastAPI and a React dashboard.
 
 The 30-day benchmark processed **2.72 million events from 300 charging stations in 93.74 seconds**. Rules detected all 75 injected incidents at 98.68% precision.
 
-**[Try the interactive demo](https://toluwase794.github.io/fleetpulse/).** Select **Inspect overheating** to see the alert and 76.35 °C spike at ST-0037, then open **View quarantine results** to see why the pipeline rejected 13,339 rows. The demo bundles one day from six simulated stations and shows the full benchmark's quality results.
+**[Try the interactive demo](https://toluwase794.github.io/station-pulse/).** Select **Inspect overheating** to see the alert and 76.35 °C spike at ST-0037, then open **View quarantine results** to see why the pipeline rejected 13,339 rows. The demo bundles one day from six simulated stations and shows the full benchmark's quality results.
 
-![FleetPulse overview showing fleet metrics, the alert source filter, and a table of rule alerts](docs/images/fleet-overview.png)
+![Station Pulse overview showing fleet metrics, the alert source filter, and a table of rule alerts](docs/images/fleet-overview.png)
 
 ```mermaid
 flowchart LR

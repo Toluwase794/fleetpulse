@@ -56,7 +56,7 @@ async function loadData<T>(path: string, signal: AbortSignal): Promise<T> {
   if (demo) return demoData(demo, path) as T;
   const response = await fetch("/api" + path, { signal });
   if (!response.ok) {
-    throw new Error(response.status === 404 ? "Station not found." : "Could not load data from the FleetPulse API.");
+    throw new Error(response.status === 404 ? "Station not found." : "Could not load data from the Station Pulse API.");
   }
   return response.json() as Promise<T>;
 }
@@ -289,7 +289,7 @@ function App() {
   const filter = { source, onSourceChange: setSource };
   return <>
     <header className="topbar"><div className="topbar-inner">
-      <a className="brand" href="#/"><span><Zap size={19} fill="currentColor" /></span>FleetPulse</a>
+      <a className="brand" href="#/"><span><Zap size={19} fill="currentColor" /></span>Station Pulse</a>
       <nav aria-label="Main navigation">
         <a href="#/" aria-current={page === "fleet" ? "page" : undefined}><Activity size={17} />Overview</a>
         <a href="#/stations" aria-current={page === "stations" ? "page" : undefined}><Radio size={17} />Stations</a>

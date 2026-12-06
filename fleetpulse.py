@@ -71,7 +71,7 @@ def run_pipeline(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run the FleetPulse pipeline")
+    parser = argparse.ArgumentParser(description="Run the Station Pulse pipeline")
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--stations", type=int, default=300)
     parser.add_argument("--seed", type=int, default=42)

@@ -1,4 +1,4 @@
-name: Deploy FleetPulse demo
+name: Deploy Station Pulse demo
 
 on:
   push:
