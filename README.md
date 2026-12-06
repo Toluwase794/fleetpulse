@@ -1,6 +1,12 @@
 # FleetPulse
 
+[![FleetPulse CI](https://github.com/Toluwase794/fleetpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Toluwase794/fleetpulse/actions/workflows/ci.yml)
+
 FleetPulse simulates EV charging telemetry, loads it into PostgreSQL 16, validates it with dbt, and serves station health, open alerts, and quality results through FastAPI and a React dashboard.
+
+The 30-day benchmark processed **2.72 million events from 300 charging stations in 93.74 seconds**. Rules detected all 75 injected incidents at 98.68% precision.
+
+![FleetPulse overview showing fleet metrics, the alert source filter, and a table of rule alerts](docs/images/fleet-overview.png)
 
 ```mermaid
 flowchart LR
@@ -51,6 +57,8 @@ npm --prefix web run dev
 ```
 
 Open the dashboard at [http://127.0.0.1:5173](http://127.0.0.1:5173) and the interactive API docs at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The dashboard has a fleet overview with paginated alerts, a station picker and 24-hour plots, and the latest data quality run.
+
+The alert source filter defaults to rules. Switch to **Model** or **All** to change the alert count, tables, and station chart markers. The selection follows you between the fleet overview and station detail until you reload the dashboard.
 
 ### Run individual stages
 

@@ -9,11 +9,15 @@ type Station = {
   status: "online" | "offline"; last_heartbeat: string | null;
 };
 type Alert = {
-  alert_id: number; station_id: string; alert_ts: string; source: string; alert_type: string; status: string;
+  alert_id: number; station_id: string; alert_ts: string; source: "rule" | "model"; alert_type: string; status: string;
 };
+type AlertSource = Alert["source"] | "all";
+type AlertFilterProps = { source: AlertSource; onSourceChange: (source: AlertSource) => void };
+const alertSources: Record<AlertSource, string> = { rule: "Rules", model: "Model", all: "All" };
+
 type Summary = {
   stations_total: number; stations_online: number; stations_online_pct: number;
-  active_alerts: number; energy_today_kwh: number; as_of: string | null;
+  energy_today_kwh: number; as_of: string | null;
 };
 type Hour = { hour: string; avg_power_kw: number | null; max_temp_c: number | null; uptime_pct: number };
 type Health = { station: Station; series: Hour[]; alerts: Alert[] };
@@ -79,10 +83,29 @@ function Metric({ icon, value, name, detail }: { icon: ReactNode; value: string;
   </article>;
 }
 
-function AlertsTable({ alerts, local = false }: { alerts: Alert[]; local?: boolean }) {
+function FilterAlerts({ source, onSourceChange }: AlertFilterProps) {
+  return <div className="alert-filter" role="group" aria-label="Alert source">
+    <span>Alert source</span>
+    <div className="alert-filter-options">
+      {(["rule", "model", "all"] as const).map((option) =>
+        <button key={option} type="button" aria-pressed={source === option} onClick={() => onSourceChange(option)}>
+          {alertSources[option]}
+        </button>
+      )}
+    </div>
+  </div>;
+}
+
+function alertsForSource(alerts: Alert[], source: AlertSource) {
+  return source === "all" ? alerts : alerts.filter((alert) => alert.source === source);
+}
+
+function AlertsTable({ alerts, source, local = false }: { alerts: Alert[]; source: AlertSource; local?: boolean }) {
   const [page, setPage] = useState(0);
   const pageSize = 10;
-  if (!alerts.length) return <p className="empty">No open alerts.</p>;
+  if (!alerts.length) {
+    return <p className="empty">{source === "all" ? "No open alerts." : `No open ${source} alerts.`}</p>;
+  }
   return <>
     <div className="table-scroll"><table><thead><tr>
       <th>Alert</th>{!local && <th>Station</th>}<th>Source</th><th>Detected at</th><th>Status</th>
@@ -104,20 +127,27 @@ function SectionTitle({ title, description }: { title: string; description?: str
   return <header className="section-title"><h2>{title}</h2>{description && <p>{description}</p>}</header>;
 }
 
-function Overview() {
+function Overview({ source, onSourceChange }: AlertFilterProps) {
   const summary = useData<Summary>("/metrics/summary");
   const alerts = useData<Alert[]>("/alerts?status=open");
   const data = summary.data;
+  const visibleAlerts = alerts.data && alertsForSource(alerts.data, source);
   return <>
     <div className="page-heading"><div><h1>Fleet overview</h1><p>Charging station health and fleet activity.</p></div>
       {data && <span className="as-of"><span /> Telemetry through {formatTime(data.as_of)}</span>}</div>
     {data ? <section className="metrics" aria-label="Fleet metrics">
       <Metric icon={<Radio size={21} />} name="Stations online" value={number.format(data.stations_online_pct) + "%"} detail={`${data.stations_online} of ${data.stations_total} stations reporting`} />
-      <Metric icon={<CircleAlert size={21} />} name="Open alerts" value={number.format(data.active_alerts)} detail="Rule and model detections" />
+      <Metric icon={<CircleAlert size={21} />} name="Open alerts"
+        value={visibleAlerts ? number.format(visibleAlerts.length) : "—"}
+        detail={source === "all" ? "Rule and model detections" : `${label(source)} detections`} />
       <Metric icon={<BatteryCharging size={21} />} name="Energy today" value={number.format(data.energy_today_kwh) + " kWh"} detail="Completed sessions on the latest telemetry day" />
     </section> : <Wait error={summary.error} />}
-    <section className="panel"><SectionTitle title="Open alerts" description="Most recent detections first" />
-      {alerts.data ? <AlertsTable alerts={alerts.data} /> : <Wait error={alerts.error} />}
+    <section className="panel">
+      <div className="panel-toolbar">
+        <SectionTitle title="Open alerts" description="Most recent detections first" />
+        <FilterAlerts source={source} onSourceChange={onSourceChange} />
+      </div>
+      {visibleAlerts ? <AlertsTable key={source} alerts={visibleAlerts} source={source} /> : <Wait error={alerts.error} />}
     </section>
   </>;
 }
@@ -160,29 +190,33 @@ function StationChart({ series, alerts, field, title, unit, color }: {
   </article>;
 }
 
-function StationDetail({ stationId }: { stationId: string }) {
+function StationDetail({ stationId, source, onSourceChange }: { stationId: string } & AlertFilterProps) {
   const health = useData<Health>("/stations/" + encodeURIComponent(stationId) + "/health");
   if (!health.data) return <Wait error={health.error} />;
   const { station, alerts, series } = health.data;
+  const visibleAlerts = alertsForSource(alerts, source);
   return <>
     <div className="panel station-meta"><strong>{station.station_id}</strong>
       <Badge tone={station.status === "online" ? "green" : "amber"}>{station.status}</Badge>
       <span>{station.site}</span><span>{station.station_type} · {station.rated_kw} kW</span>
       <span className="heartbeat">Last heartbeat {formatTime(station.last_heartbeat)}</span>
     </div>
+    <div className="station-alert-controls"><FilterAlerts source={source} onSourceChange={onSourceChange} /></div>
     <div className="charts">
-      <StationChart series={series} alerts={alerts} field="avg_power_kw" title="Average power" unit="kW" color="#137a62" />
-      <StationChart series={series} alerts={alerts} field="max_temp_c" title="Peak temperature" unit="°C" color="#a95331" />
+      <StationChart series={series} alerts={visibleAlerts} field="avg_power_kw" title="Average power" unit="kW" color="#137a62" />
+      <StationChart series={series} alerts={visibleAlerts} field="max_temp_c" title="Peak temperature" unit="°C" color="#a95331" />
     </div>
-    <section className="panel"><SectionTitle title="Open station alerts" /><AlertsTable alerts={alerts} local /></section>
+    <section className="panel"><SectionTitle title="Open station alerts" />
+      <AlertsTable key={source} alerts={visibleAlerts} source={source} local />
+    </section>
   </>;
 }
 
-function Stations({ id }: { id?: string }) {
+function Stations({ id, ...filter }: { id?: string } & AlertFilterProps) {
   return <>
     <div className="page-heading"><div><h1>Station detail</h1><p>Power and temperature over the station’s latest 24 hours.</p></div>
       <StationPicker stationId={id} /></div>
-    {id ? <StationDetail key={id} stationId={id} /> : <div className="panel notice">Choose a station to view its telemetry.</div>}
+    {id ? <StationDetail key={id} stationId={id} {...filter} /> : <div className="panel notice">Choose a station to view its telemetry.</div>}
   </>;
 }
 
@@ -215,6 +249,7 @@ function DataQuality() {
 
 function App() {
   const [route, setRoute] = useState(window.location.hash.slice(1) || "/");
+  const [source, setSource] = useState<AlertSource>("rule");
   useEffect(() => {
     const onHash = () => setRoute(window.location.hash.slice(1) || "/");
     window.addEventListener("hashchange", onHash);
@@ -222,6 +257,7 @@ function App() {
   }, []);
   const isStation = route === "/stations" || route.startsWith("/stations/");
   const page = route === "/quality" ? "quality" : isStation ? "stations" : "fleet";
+  const filter = { source, onSourceChange: setSource };
   return <>
     <header className="topbar"><div className="topbar-inner">
       <a className="brand" href="#/"><span><Zap size={19} fill="currentColor" /></span>FleetPulse</a>
@@ -231,7 +267,7 @@ function App() {
         <a href="#/quality" aria-current={page === "quality" ? "page" : undefined}><ClipboardCheck size={17} />Data quality</a>
       </nav>
     </div></header>
-    <main>{page === "quality" ? <DataQuality /> : page === "stations" ? <Stations id={route.split("/")[2]} /> : <Overview />}</main>
+    <main>{page === "quality" ? <DataQuality /> : page === "stations" ? <Stations id={route.split("/")[2]} {...filter} /> : <Overview {...filter} />}</main>
   </>;
 }
 
