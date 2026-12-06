@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: stg_events
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [heartbeat, session_start, session_end, fault]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [idle, charging, faulted]
+  - name: dim_station
+    columns:
+      - name: station_id
+        data_tests: [not_null, unique]

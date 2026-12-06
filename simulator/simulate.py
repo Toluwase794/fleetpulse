@@ -1,0 +1,149 @@
+import argparse
+import csv
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import random
+
+import yaml
+
+FIELDS = (
+    "event_id", "station_id", "event_ts", "event_type", "power_kw", "energy_kwh",
+    "temp_c", "status", "error_code", "observed_ts",
+)
+STEP = timedelta(minutes=5)
+TICKS_PER_DAY = 288
+
+
+def simulate(out, days=30, stations=300, seed=42, null_rate=None):
+    if days < 1 or stations < 1 or (null_rate is not None and not 0 <= null_rate <= 1):
+        raise ValueError("Days and stations must be positive and null rate must be between 0 and 1")
+
+    config = yaml.safe_load(Path(__file__).with_name("config.yaml").read_text())
+    if null_rate is not None:
+        config["null_station_rate"] = null_rate
+    start = datetime.fromisoformat(config["start"]).astimezone(timezone.utc)
+    rng = random.Random(seed)
+    noise = random.Random(seed + 1)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.glob("events-*.csv")) or any((out / name).exists() for name in ("stations.csv", "incidents.csv")):
+        raise FileExistsError(f"Use an empty output directory or remove previous simulator files in {out}")
+
+    fleet = [
+        (f"ST-{index + 1:04}", "DC fast" if index % 4 == 0 else "Level 2",
+         rng.choice([50, 75, 100, 125, 150] if index % 4 == 0 else [7, 11, 15, 19]),
+         f"Site {index // 5 + 1:02}")
+        for index in range(stations)
+    ]
+    slots = [(day, station[0], tick) for day in range(days) for station in fleet
+             for tick in (24, 72, 120, 168, 216, 250)]
+    rng.shuffle(slots)
+    incidents = {}
+    truth = []
+    for kind, count in config["incidents"].items():
+        scaled = min(count, max(1, round(count * days * stations / 9000)))
+        for _ in range(scaled):
+            day, station_id, first = slots.pop()
+            duration = rng.randint(*{"silent": (4, 24), "power_drop": (3, 18), "overheat": (2, 12)}[kind])
+            severity = rng.uniform(0.2, 0.6)
+            incidents.setdefault((day, station_id), []).append((first, first + duration, kind, severity))
+            onset = start + timedelta(days=day) + first * STEP
+            truth.append((station_id, kind, onset.isoformat(), (onset + duration * STEP).isoformat()))
+
+    for name, header, rows in (
+        ("stations.csv", ("station_id", "station_type", "rated_kw", "site"), fleet),
+        ("incidents.csv", ("station_id", "incident_type", "start_ts", "end_ts"), sorted(truth)),
+    ):
+        with (out / name).open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(header)
+            writer.writerows(rows)
+
+    timestamps = [(start + step * STEP).isoformat() for step in range(days * TICKS_PER_DAY + 6)]
+    states = {station[0]: (0, 0.0, 0.0) for station in fleet}
+    pending = []
+    serial = 0
+    for day in range(days):
+        date = (start + timedelta(days=day)).date()
+        with (out / f"events-{date}.csv").open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(FIELDS)
+            writer.writerows(pending)
+            pending.clear()
+
+            def emit(station, rated, tick, event_type, power, energy, temp, status, code=""):
+                nonlocal serial
+                serial += 1
+                observed = tick + noise.randint(1, 6) if noise.random() < config["late_rate"] else tick
+                if noise.random() < config["null_station_rate"]:
+                    station = ""
+                if noise.random() < config["bad_power_rate"]:
+                    power = noise.choice((-5, rated * 1.8))
+                row = (f"EV-{serial:09}", station, timestamps[tick], event_type, round(power, 3),
+                       round(energy, 4), round(temp, 2), status, code, timestamps[observed])
+                spills = observed // TICKS_PER_DAY > day and day < days - 1
+                write = pending.append if spills else writer.writerow
+                write(row)
+                if noise.random() < config["duplicate_rate"]:
+                    write(row)
+
+            for station, _, rated, _ in fleet:
+                end, base, energy = states[station]
+                schedule = incidents.get((day, station), ())
+                for offset in range(TICKS_PER_DAY):
+                    tick = day * TICKS_PER_DAY + offset
+                    active_incident = next((item for item in schedule if item[0] <= offset < item[1]), None)
+                    warmup = next((item for item in schedule if item[2] == "power_drop"
+                                   and item[0] - 12 == offset), None)
+                    silent = active_incident is not None and active_incident[2] == "silent"
+                    if tick == end and base:
+                        if not silent:
+                            emit(station, rated, tick, "session_end", 0, energy, 25, "idle")
+                        base = energy = 0.0
+                    peak = 96 <= offset < 120 or 204 <= offset < 240
+                    if warmup or (not base and rng.random() < (0.055 if peak else 0.017)):
+                        if not base:
+                            base = rated * rng.uniform(0.56, 0.96)
+                            energy = 0
+                            if not silent:
+                                emit(station, rated, tick, "session_start", base, 0, 27, "charging")
+                        end = max(end, tick + rng.randint(4, 14))
+                        if warmup:
+                            end = max(end, day * TICKS_PER_DAY + warmup[1] + 2)
+                    power = base * rng.uniform(0.96, 1.04)
+                    if active_incident and active_incident[2] == "power_drop":
+                        power *= active_incident[3]
+                    energy += power / 12
+                    temp = 22 + 18 * power / rated + rng.uniform(-2, 5)
+                    status = "charging" if base else "idle"
+                    if active_incident and active_incident[2] == "overheat":
+                        temp = rng.uniform(63, 77)
+                        if offset == active_incident[0]:
+                            emit(station, rated, tick, "fault", power, 0, temp, "faulted", "OVERHEAT")
+                    elif not silent and rng.random() < 0.00012:
+                        emit(station, rated, tick, "fault", power, 0, temp, "faulted", "CONNECTOR")
+                    if not silent:
+                        emit(station, rated, tick, "heartbeat", power, 0, temp, status)
+                states[station] = end, base, energy
+    (out / "simulation.json").write_text(
+        json.dumps({"days": days, "stations": stations, "seed": seed,
+                    "null_station_rate": null_rate}, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Generate deterministic EV station telemetry")
+    parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--stations", type=int, default=300)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--out", type=Path, default=Path("data/raw"))
+    parser.add_argument("--null-station-rate", type=float)
+    args = parser.parse_args()
+    simulate(args.out, args.days, args.stations, args.seed, args.null_station_rate)
+
+
+if __name__ == "__main__":
+    main()

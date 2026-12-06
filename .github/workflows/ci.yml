@@ -1,0 +1,74 @@
+name: FleetPulse CI
+on: [push, pull_request]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [normal, bad]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fleetpulse
+          POSTGRES_USER: fleetpulse
+          POSTGRES_PASSWORD: fleetpulse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fleetpulse -d fleetpulse"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: fleetpulse
+      POSTGRES_USER: fleetpulse
+      POSTGRES_PASSWORD: fleetpulse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build and test the normal batch
+        if: matrix.batch == 'normal'
+        run: |
+          python -m fleetpulse --days 2 --stations 20 --seed 1 --no-up
+          FLEETPULSE_INTEGRATION=1 python -m pytest
+      - name: Prove dbt rejects the 5% null-station batch
+        if: matrix.batch == 'bad'
+        run: |
+          python -m simulator.simulate --days 2 --stations 20 --seed 1 --null-station-rate 0.05
+          python -m ingest.load_raw
+          if python -m ingest.transform; then
+            echo "Bad batch unexpectedly passed quality checks"
+            exit 1
+          fi
+          python - <<'PY'
+          from ingest.db import connect
+          with connect() as conn:
+              status, checks, quarantine = conn.execute(
+                  "select status, tests, quarantine from ops.quality_runs order by run_id desc limit 1"
+              ).fetchone()
+              total = conn.execute("select count(*) from staging.classified_events").fetchone()[0]
+          failed = {check["name"] for check in checks if check["status"] not in ("pass", "warn")}
+          assert status == "fail" and failed == {"quarantine_rate"}, (status, failed)
+          assert quarantine["missing_station_id"] / total > 0.02, quarantine
+          PY
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build

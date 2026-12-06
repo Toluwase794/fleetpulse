@@ -1,0 +1,9 @@
+start: '2025-01-01T00:00:00+00:00'
+duplicate_rate: 0.01
+late_rate: 0.02
+null_station_rate: 0.002
+bad_power_rate: 0.003
+incidents:
+  silent: 15
+  power_drop: 40
+  overheat: 20

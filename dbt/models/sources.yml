@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: charging_events
+        config:
+          loaded_at_field: ingested_at
+          freshness:
+            warn_after: {count: 15, period: minute}
+            error_after: {count: 60, period: minute}
+      - name: stations
