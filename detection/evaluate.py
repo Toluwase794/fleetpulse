@@ -23,7 +23,7 @@ def summarize(delays, total, false_positives):
             "median_delay_minutes": median(delays) if delays else None}
 
 
-def score(incidents, alerts):
+def match_alerts(incidents, alerts):
     by_station = defaultdict(list)
     for index, (station, kind, start, end) in enumerate(incidents):
         by_station[station].append((index, kind, start, end))
@@ -37,6 +37,11 @@ def score(incidents, alerts):
             matched.setdefault(index, delay)
         if not hits:
             unmatched[alert_type] += 1
+    return matched, unmatched
+
+
+def score(incidents, alerts):
+    matched, unmatched = match_alerts(incidents, alerts)
     breakdown = {}
     for kind in TYPES:
         indexes = [index for index, incident in enumerate(incidents) if incident[1] == kind]

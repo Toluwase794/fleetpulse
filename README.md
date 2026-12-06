@@ -130,6 +130,8 @@ The separate bad batch quarantined 676 of 11,953 deduplicated rows (5.66%) and f
 
 The rules picked up power drops at the first qualifying heartbeat, which brings the overall median delay to zero. The rule median was 5 minutes for overheating and approximately 10 minutes for heartbeat gaps. On the shared holdout, the model added 1,455 false alarms and detected no incidents beyond those already found by rules.
 
+In the [independent calibration experiment](docs/calibration.md), rules detected 19 of 19 test incidents with three false alerts. The model added zero detections within the shared budget of five false alerts.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.
