@@ -23,7 +23,7 @@ Rules found all 26 validation incidents with two false alerts. To stay within th
 
 The calibrated model added zero detections. Keep rules as the operating default for these incident scenarios. The [machine-readable report](calibration-results.json) includes both splits, per-incident-type scores, and detection delays.
 
-The next experiment should hold out subtler failures, such as gradual loss of power, alongside ordinary demand swings. Those cases let us measure whether a model catches actionable incidents the rules miss at the same alert budget.
+The [gradual power loss benchmark](stress-benchmark.md) tests subtler failures alongside normal demand swings at the same alert budget.
 
 ## Reproduce
 

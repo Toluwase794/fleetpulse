@@ -1,8 +1,8 @@
 import argparse
 import csv
-from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 import json
+from math import sin, tau
 from pathlib import Path
 import random
 
@@ -14,12 +14,31 @@ FIELDS = (
 )
 STEP = timedelta(minutes=5)
 TICKS_PER_DAY = 288
+PROFILES = ("benchmark", "stress")
 
 
-def simulate(out, days=30, stations=300, seed=42, null_rate=None):
+def simulation_config(days, stations, seed, null_rate=None, profile="benchmark"):
+    if profile not in PROFILES:
+        raise ValueError(f"Unknown simulation profile: {profile}")
+    config = {"days": days, "stations": stations, "seed": seed, "null_station_rate": null_rate}
+    if profile != "benchmark":
+        config["profile"] = profile
+    return config
+
+
+def power_retention(offset, first, end, retained, gradual):
+    if not gradual:
+        return retained
+    progress = (offset - first + 1) / (end - first)
+    return 1 + progress * (retained - 1)
+
+
+def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="benchmark"):
     if days < 1 or stations < 1 or (null_rate is not None and not 0 <= null_rate <= 1):
         raise ValueError("Days and stations must be positive and null rate must be between 0 and 1")
 
+    manifest = simulation_config(days, stations, seed, null_rate, profile)
+    stress = profile == "stress"
     config = yaml.safe_load(Path(__file__).with_name("config.yaml").read_text())
     if null_rate is not None:
         config["null_station_rate"] = null_rate
@@ -42,11 +61,12 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
     rng.shuffle(slots)
     incidents = {}
     truth = []
+    durations = {"silent": (4, 24), "power_drop": (12, 24) if stress else (3, 18), "overheat": (2, 12)}
     for kind, count in config["incidents"].items():
         scaled = min(count, max(1, round(count * days * stations / 9000)))
         for _ in range(scaled):
             day, station_id, first = slots.pop()
-            duration = rng.randint(*{"silent": (4, 24), "power_drop": (3, 18), "overheat": (2, 12)}[kind])
+            duration = rng.randint(*durations[kind])
             severity = rng.uniform(0.2, 0.6)
             incidents.setdefault((day, station_id), []).append((first, first + duration, kind, severity))
             onset = start + timedelta(days=day) + first * STEP
@@ -67,6 +87,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
     serial = 0
     for day in range(days):
         date = (start + timedelta(days=day)).date()
+        daily_demand = 0.8 + 0.2 * sin(tau * day / 7) if stress else 1.0
         with (out / f"events-{date}.csv").open("w", encoding="utf-8", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow(FIELDS)
@@ -89,7 +110,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
                 if noise.random() < config["duplicate_rate"]:
                     write(row)
 
-            for station, _, rated, _ in fleet:
+            for station_index, (station, _, rated, _) in enumerate(fleet):
                 end, base, energy = states[station]
                 schedule = incidents.get((day, station), ())
                 for offset in range(TICKS_PER_DAY):
@@ -103,7 +124,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
                             emit(station, rated, tick, "session_end", 0, energy, 25, "idle")
                         base = energy = 0.0
                     peak = 96 <= offset < 120 or 204 <= offset < 240
-                    if warmup or (not base and rng.random() < (0.055 if peak else 0.017)):
+                    if warmup or (not base and rng.random() < daily_demand * (0.055 if peak else 0.017)):
                         if not base:
                             base = rated * rng.uniform(0.56, 0.96)
                             energy = 0
@@ -113,8 +134,13 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
                         if warmup:
                             end = max(end, day * TICKS_PER_DAY + warmup[1] + 2)
                     power = base * rng.uniform(0.96, 1.04)
+                    if stress and base:
+                        # Shift the normal charging swing across stations and days.
+                        phase = offset / 48 + station_index / 5 + day / 7
+                        power *= 0.9 + 0.1 * sin(tau * phase)
                     if active_incident and active_incident[2] == "power_drop":
-                        power *= active_incident[3]
+                        first, last, _, retained = active_incident
+                        power *= power_retention(offset, first, last, retained, stress)
                     energy += power / 12
                     temp = 22 + 18 * power / rated + rng.uniform(-2, 5)
                     status = "charging" if base else "idle"
@@ -128,8 +154,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None):
                         emit(station, rated, tick, "heartbeat", power, 0, temp, status)
                 states[station] = end, base, energy
     (out / "simulation.json").write_text(
-        json.dumps({"days": days, "stations": stations, "seed": seed,
-                    "null_station_rate": null_rate}, sort_keys=True) + "\n",
+        json.dumps(manifest, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
@@ -141,8 +166,9 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=Path, default=Path("data/raw"))
     parser.add_argument("--null-station-rate", type=float)
+    parser.add_argument("--profile", choices=PROFILES, default="benchmark")
     args = parser.parse_args()
-    simulate(args.out, args.days, args.stations, args.seed, args.null_station_rate)
+    simulate(args.out, args.days, args.stations, args.seed, args.null_station_rate, profile=args.profile)
 
 
 if __name__ == "__main__":

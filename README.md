@@ -132,6 +132,8 @@ The rules picked up power drops at the first qualifying heartbeat, which brings 
 
 In the [independent calibration experiment](docs/calibration.md), rules detected 19 of 19 test incidents with three false alerts. The model added zero detections within the shared budget of five false alerts.
 
+In the [gradual power loss benchmark](docs/stress-benchmark.md), rules matched 4 of 14 gradual power losses and raised three false alerts across the test window. The calibrated model added zero detections within the same budget.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.

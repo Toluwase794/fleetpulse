@@ -1,0 +1,407 @@
+{
+  "training_database": "fleetpulse",
+  "training_hours": 144000,
+  "validation_database": "fleetpulse_stress45",
+  "validation_hours": 72000,
+  "test_database": "fleetpulse_stress46",
+  "test_hours": 72000,
+  "false_alert_budget_per_holdout": 5,
+  "candidates": {
+    "raw_power": {
+      "threshold": null,
+      "validation_objective": [
+        0,
+        0,
+        0
+      ]
+    },
+    "rated_power_fraction": {
+      "threshold": null,
+      "validation_objective": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "selected_features": "raw_power",
+  "selected_threshold": null,
+  "validation": {
+    "policies": {
+      "rules": {
+        "alerts": 20,
+        "within_budget": true,
+        "overall": {
+          "incidents": 26,
+          "tp": 18,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.9,
+          "recall": 0.6923076923076923,
+          "f1": 0.782608695652174,
+          "median_delay_minutes": 10.016666666666667
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 16,
+            "tp": 8,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6153846153846154,
+            "median_delay_minutes": 62.5
+          },
+          "overheat": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "uncalibrated_model": {
+        "alerts": 871,
+        "within_budget": false,
+        "overall": {
+          "incidents": 26,
+          "tp": 2,
+          "fp": 869,
+          "fn": 24,
+          "precision": 0.002296211251435132,
+          "recall": 0.07692307692307693,
+          "f1": 0.004459308807134894,
+          "median_delay_minutes": 60.0
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 2,
+            "fp": 869,
+            "fn": 2,
+            "precision": 0.002296211251435132,
+            "recall": 0.5,
+            "f1": 0.004571428571428572,
+            "median_delay_minutes": 60.0
+          },
+          "power_drop": {
+            "incidents": 16,
+            "tp": 0,
+            "fp": 869,
+            "fn": 16,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "overheat": {
+            "incidents": 6,
+            "tp": 0,
+            "fp": 869,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          }
+        }
+      },
+      "calibrated_model": {
+        "alerts": 0,
+        "within_budget": true,
+        "overall": {
+          "incidents": 26,
+          "tp": 0,
+          "fp": 0,
+          "fn": 26,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "median_delay_minutes": null
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "power_drop": {
+            "incidents": 16,
+            "tp": 0,
+            "fp": 0,
+            "fn": 16,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "overheat": {
+            "incidents": 6,
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          }
+        }
+      },
+      "rules_plus_calibrated_model": {
+        "alerts": 20,
+        "within_budget": true,
+        "overall": {
+          "incidents": 26,
+          "tp": 18,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.9,
+          "recall": 0.6923076923076923,
+          "f1": 0.782608695652174,
+          "median_delay_minutes": 10.016666666666667
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 16,
+            "tp": 8,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6153846153846154,
+            "median_delay_minutes": 62.5
+          },
+          "overheat": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      }
+    },
+    "additional_incidents": []
+  },
+  "test": {
+    "policies": {
+      "rules": {
+        "alerts": 20,
+        "within_budget": true,
+        "overall": {
+          "incidents": 27,
+          "tp": 17,
+          "fp": 3,
+          "fn": 10,
+          "precision": 0.85,
+          "recall": 0.6296296296296297,
+          "f1": 0.723404255319149,
+          "median_delay_minutes": 10.016666666666667
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 14,
+            "tp": 4,
+            "fp": 3,
+            "fn": 10,
+            "precision": 0.5714285714285714,
+            "recall": 0.2857142857142857,
+            "f1": 0.38095238095238093,
+            "median_delay_minutes": 45.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "uncalibrated_model": {
+        "alerts": 901,
+        "within_budget": false,
+        "overall": {
+          "incidents": 27,
+          "tp": 6,
+          "fp": 892,
+          "fn": 21,
+          "precision": 0.0066815144766146995,
+          "recall": 0.2222222222222222,
+          "f1": 0.012972972972972972,
+          "median_delay_minutes": 60.0
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 2,
+            "fp": 892,
+            "fn": 4,
+            "precision": 0.0022371364653243847,
+            "recall": 0.3333333333333333,
+            "f1": 0.0044444444444444444,
+            "median_delay_minutes": 60.0
+          },
+          "power_drop": {
+            "incidents": 14,
+            "tp": 3,
+            "fp": 892,
+            "fn": 11,
+            "precision": 0.0033519553072625698,
+            "recall": 0.21428571428571427,
+            "f1": 0.006600660066006601,
+            "median_delay_minutes": 10.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 1,
+            "fp": 892,
+            "fn": 6,
+            "precision": 0.0011198208286674132,
+            "recall": 0.14285714285714285,
+            "f1": 0.0022222222222222222,
+            "median_delay_minutes": 60.0
+          }
+        }
+      },
+      "calibrated_model": {
+        "alerts": 0,
+        "within_budget": true,
+        "overall": {
+          "incidents": 27,
+          "tp": 0,
+          "fp": 0,
+          "fn": 27,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "median_delay_minutes": null
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "power_drop": {
+            "incidents": 14,
+            "tp": 0,
+            "fp": 0,
+            "fn": 14,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          }
+        }
+      },
+      "rules_plus_calibrated_model": {
+        "alerts": 20,
+        "within_budget": true,
+        "overall": {
+          "incidents": 27,
+          "tp": 17,
+          "fp": 3,
+          "fn": 10,
+          "precision": 0.85,
+          "recall": 0.6296296296296297,
+          "f1": 0.723404255319149,
+          "median_delay_minutes": 10.016666666666667
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 14,
+            "tp": 4,
+            "fp": 3,
+            "fn": 10,
+            "precision": 0.5714285714285714,
+            "recall": 0.2857142857142857,
+            "f1": 0.38095238095238093,
+            "median_delay_minutes": 45.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      }
+    },
+    "additional_incidents": []
+  }
+}

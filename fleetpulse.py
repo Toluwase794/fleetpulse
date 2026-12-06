@@ -8,7 +8,7 @@ from detection import evaluate, model, rules
 from ingest.db import ROOT, connect
 from ingest.load_raw import load
 from ingest.transform import transform
-from simulator.simulate import simulate
+from simulator.simulate import PROFILES, simulate, simulation_config
 
 
 def run_pipeline(args):
@@ -24,8 +24,7 @@ def run_pipeline(args):
     if not args.no_up:
         subprocess.run(["docker", "compose", "up", "-d", "--wait"], cwd=ROOT, check=True)
     docker_ready = perf_counter()
-    config = {"days": args.days, "stations": args.stations, "seed": args.seed,
-              "null_station_rate": None}
+    config = simulation_config(args.days, args.stations, args.seed, profile=args.profile)
     manifest = args.out / "simulation.json"
     if manifest.exists():
         if json.loads(manifest.read_text(encoding="utf-8")) != config:
@@ -33,7 +32,7 @@ def run_pipeline(args):
         if len(list(args.out.glob("events-*.csv"))) != args.days:
             raise ValueError(f"Existing simulation in {args.out} is missing daily files")
     else:
-        timed("simulate", lambda: simulate(args.out, args.days, args.stations, args.seed))
+        timed("simulate", lambda: simulate(args.out, args.days, args.stations, args.seed, profile=args.profile))
     timed("load", lambda: load(args.out))
     if timed("transform_and_quality", transform):
         return 1
@@ -75,6 +74,7 @@ if __name__ == "__main__":
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--stations", type=int, default=300)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--profile", choices=PROFILES, default="benchmark")
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "raw")
     parser.add_argument("--report", type=Path, default=ROOT / "data" / "pipeline-report.json")
     parser.add_argument("--no-up", action="store_true", help="Use an already running PostgreSQL database")
