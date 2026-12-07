@@ -136,7 +136,7 @@ def calibrate(train_db, validation_db, test_db, budget):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train-db", default="fleetpulse")
+    parser.add_argument("--train-db", default="station_pulse")
     parser.add_argument("--validation-db", required=True)
     parser.add_argument("--test-db", required=True)
     parser.add_argument("--false-alert-budget", type=int, default=5)

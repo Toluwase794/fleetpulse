@@ -26,9 +26,9 @@ The [target reliability and shadow replay](shadow-replay.md) checks missing, sta
 
 ```sh
 docker compose up -d --wait
-docker compose exec -T db createdb -U fleetpulse fleetpulse_context50
-POSTGRES_DB=fleetpulse_context50 python -m fleetpulse --profile contextual --seed 50 --no-up --out data/contextual/test/raw --report data/contextual/test/report.json
-python -m detection.expected_power --test-db fleetpulse_context50 --controls data/contextual/test/raw/normal_controls.csv --false-alert-budget 5 --out data/contextual/expected-power.json
+docker compose exec -T db createdb -U station_pulse station_pulse_context50
+POSTGRES_DB=station_pulse_context50 python -m station_pulse --profile contextual --seed 50 --no-up --out data/contextual/test/raw --report data/contextual/test/report.json
+python -m detection.expected_power --test-db station_pulse_context50 --controls data/contextual/test/raw/normal_controls.csv --false-alert-budget 5 --out data/contextual/expected-power.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before running the pipeline command.

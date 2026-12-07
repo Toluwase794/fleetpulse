@@ -39,7 +39,7 @@ def load(directory):
                 ).fetchone()
                 if not batch:
                     continue
-                cur.execute("select set_config('fleetpulse.batch_id', %s, true)", (str(batch[0]),))
+                cur.execute("select set_config('station_pulse.batch_id', %s, true)", (str(batch[0]),))
                 table = SOURCES.get(path.name) or event_table(path)
                 with path.open("rb") as handle:
                     with cur.copy(f"copy {table} from stdin with (format csv, header match)") as copy:

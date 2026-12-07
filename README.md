@@ -4,7 +4,7 @@
 
 Station Pulse simulates EV charging telemetry, loads it into PostgreSQL 16, validates it with dbt, and serves station health, open alerts, and quality results through FastAPI and a React dashboard.
 
-The 30-day benchmark processed **2.72 million events from 300 charging stations in 93.74 seconds**. Rules detected all 75 injected incidents at 98.68% precision.
+The 30-day benchmark processed **2.72 million simulated events from 300 charging stations in 93.74 seconds**. The rules were tuned to the simulator’s fault patterns and detected all 75 injected incidents at 98.68% precision on that benchmark. The Isolation Forest failed to improve on the rules.
 
 **[Try the interactive demo](https://toluwase794.github.io/station-pulse/).** Select **Inspect overheating** to see the alert and 76.35 °C spike at ST-0037, then open **View quarantine results** to see why the pipeline rejected 13,339 rows. The demo bundles one day from six simulated stations and shows the full benchmark's quality results.
 
@@ -38,6 +38,8 @@ flowchart LR
 
 You need Python 3.11, Docker with Compose, and Node.js 22 or newer with npm. Copy `.env.example` to `.env` first. The file configures a local database whose port is bound to loopback.
 
+For a database volume created before the rename, see the [local database upgrade](docs/local-database-upgrade.md).
+
 ```sh
 python -m venv .venv
 # macOS or Linux
@@ -46,7 +48,7 @@ source .venv/bin/activate
 # .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 npm --prefix web ci
-python -m fleetpulse
+python -m station_pulse
 ```
 
 The last command starts PostgreSQL, generates 30 days for 300 stations with seed 42, loads the CSVs, runs freshness and dbt tests, and evaluates both detectors. It writes the measurements and per-incident-type scores to `data/pipeline-report.json`. A quality failure exits with a nonzero status before detection.
@@ -69,7 +71,7 @@ To preview the standalone demo locally, run `npm --prefix web run build:demo` an
 | Make target | Direct command |
 | --- | --- |
 | `make up` | `docker compose up -d --wait` |
-| `make psql` | `docker compose exec db psql -U fleetpulse -d fleetpulse` with the default database settings |
+| `make psql` | `docker compose exec db psql -U station_pulse -d station_pulse` with the default database settings |
 | `make simulate` | `python -m simulator.simulate` |
 | `make load` | `python -m ingest.load_raw` |
 | `make transform` | `python -m ingest.transform` |
@@ -79,11 +81,11 @@ To preview the standalone demo locally, run `npm --prefix web run build:demo` an
 | `make down` | `docker compose down` retains the database volume |
 | `make reset` | Deletes and recreates the Compose database volume |
 
-For a smaller run, use `python -m fleetpulse --days 2 --stations 20 --seed 1` with a fresh database and output directory. The pipeline accepts `--out` and `--report` to set those paths and `--no-up` to use an already running database. For a new seed or station roster, use a separate database and directory so filenames can identify batches within each dataset. A repeat load of the same filenames keeps the original rows. Freshness still measures the age of the original ingestion.
+For a smaller run, use `python -m station_pulse --days 2 --stations 20 --seed 1` with a fresh database and output directory. The pipeline accepts `--out` and `--report` to set those paths and `--no-up` to use an already running database. For a new seed or station roster, use a separate database and directory so filenames can identify batches within each dataset. A repeat load of the same filenames keeps the original rows. Freshness still measures the age of the original ingestion.
 
 ### Tests and API
 
-Run the unit tests with `python -m pytest`. To include the API tests against a populated database, set `FLEETPULSE_INTEGRATION=1` before running pytest. The GitHub Actions workflow runs the normal and intentionally bad batches in separate PostgreSQL 16 service containers. The bad-batch job requires a nonzero dbt exit specifically from `quarantine_rate`. The workflow also installs the pinned frontend dependencies and builds the dashboard.
+Run the unit tests with `python -m pytest`. To include the API tests against a populated database, set `STATION_PULSE_INTEGRATION=1` before running pytest. The GitHub Actions workflow runs the normal and intentionally bad batches in separate PostgreSQL 16 service containers. The bad-batch job requires a nonzero dbt exit specifically from `quarantine_rate`. The workflow also installs the pinned frontend dependencies and builds the dashboard.
 
 | Endpoint | Response |
 | --- | --- |
@@ -128,24 +130,18 @@ The separate bad batch quarantined 676 of 11,953 deduplicated rows (5.66%) and f
 | Isolation Forest | Days 21–30 | 5 / 27 | 0.34% | 18.52% | 0.67% | 60 min |
 | Combined | Days 21–30 | 27 / 27 | 1.82% | 100.00% | 3.58% | 0 min |
 
-The rules picked up power drops at the first qualifying heartbeat, which brings the overall median delay to zero. The rule median was 5 minutes for overheating and approximately 10 minutes for heartbeat gaps. On the shared holdout, the model added 1,455 false alarms and detected no incidents beyond those already found by rules.
+The rules were tuned to this simulator, so the 75-of-75 result describes the injected scenarios on seed 42. The median rule delay was five minutes for overheating and about ten minutes for heartbeat gaps. Immediate detections of the simulated power drops brought the overall median to zero.
 
-In the [independent calibration experiment](docs/calibration.md), rules detected 19 of 19 test incidents with three false alerts. The model added zero detections within the shared budget of five false alerts.
-
-In the [gradual power loss benchmark](docs/stress-benchmark.md), rules matched 4 of 14 gradual power losses and raised three false alerts across the test window. The calibrated model added zero detections within the same budget.
-
-On fresh stress seed 48, the [session-baseline replacement policy](docs/session-baseline.md#replacement-policy) matched all 23 incidents, including 13 gradual power losses, with zero false alerts. The existing rules matched 12 of 23 with six false alerts.
-
-The [managed charging replay](docs/managed-charging-replay.md#results) exposed a failure mode for the frozen replacement. It raised 6,003 false alerts, including 5,990 during taper-only windows, against a budget of five.
-
-On fresh seed 50, the [expected-power rule](docs/expected-power.md#results) matched all 29 incidents with one false alert. It detected all four faults that started during taper or a site limit while those controls were still active.
-
-On seed 51, the [shadow replay](docs/shadow-replay.md#results) matched all 30 incidents with zero false alerts under mixed missing, stale, and noisy targets. Two forced outages spanning entire faults masked those two incidents.
-
-The [commercial charger replay](docs/field-shadow.md) produced 132 candidate alerts from 12,362 sampled readings on two CCS connectors. The public recording supports candidate review and uses a shared timestamp for both targets.
+The **Isolation Forest failed to improve detection**. It matched 5 of the 75 injected incidents overall at 0.34% precision. The model scored only the final 10 days. On that common holdout, it found 5 of 27 incidents and generated 1,455 false alerts. The rules found all 27. Adding the model left recall at 100% and lowered precision from 100% to 1.82%.
 
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.
 - Added 12 dbt tests and a source freshness check to GitHub Actions, quarantining 13,339 rows in a seeded benchmark and verifying rejection of a batch with a 5% null-station injection rate.
-- Detected 75 of 75 injected incidents at 98.68% precision using event-time rules and benchmarked them against a chronological Isolation Forest baseline.
+- Tuned event-time rules to simulated EV charging faults and detected 75 of 75 injected incidents at 98.68% precision. Compared both detectors on a shared holdout, where the Isolation Forest generated 1,455 false alerts.
+
+## Further experiments
+
+- [Independent model calibration](docs/calibration.md) and the [gradual power loss benchmark](docs/stress-benchmark.md).
+- [Session-baseline rules](docs/session-baseline.md), [healthy charging reductions](docs/managed-charging-replay.md), and [expected-power detection](docs/expected-power.md).
+- [Target reliability and shadow replay](docs/shadow-replay.md), the [commercial charger replay](docs/field-shadow.md), and the [station pilot setup](docs/pilot.md).

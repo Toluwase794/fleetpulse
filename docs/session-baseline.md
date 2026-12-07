@@ -40,9 +40,9 @@ The [managed charging replay](managed-charging-replay.md) tests the same frozen 
 Generate stress seed 45 using the [stress benchmark commands](stress-benchmark.md#reproduce). Load a separate database for seed 47.
 
 ```sh
-docker compose exec -T db createdb -U fleetpulse fleetpulse_stress47
-POSTGRES_DB=fleetpulse_stress47 python -m fleetpulse --profile stress --seed 47 --no-up --out data/stress/session-test/raw --report data/stress/session-test/report.json
-python -m detection.session_baseline --validation-db fleetpulse_stress45 --test-db fleetpulse_stress47 --false-alert-budget 5 --out data/stress/session-baseline.json
+docker compose exec -T db createdb -U station_pulse station_pulse_stress47
+POSTGRES_DB=station_pulse_stress47 python -m station_pulse --profile stress --seed 47 --no-up --out data/stress/session-test/raw --report data/stress/session-test/report.json
+python -m detection.session_baseline --validation-db station_pulse_stress45 --test-db station_pulse_stress47 --false-alert-budget 5 --out data/stress/session-baseline.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before running the pipeline command.
@@ -50,7 +50,7 @@ On PowerShell, set `$env:POSTGRES_DB` before running the pipeline command.
 To test the frozen replacement policy on seed 48, use a separate database and the `--replace-rolling` flag.
 
 ```sh
-docker compose exec -T db createdb -U fleetpulse fleetpulse_stress48
-POSTGRES_DB=fleetpulse_stress48 python -m fleetpulse --profile stress --seed 48 --no-up --out data/stress/replacement-test/raw --report data/stress/replacement-test/report.json
-python -m detection.session_baseline --replace-rolling --test-db fleetpulse_stress48 --false-alert-budget 5 --out data/stress/session-replacement.json
+docker compose exec -T db createdb -U station_pulse station_pulse_stress48
+POSTGRES_DB=station_pulse_stress48 python -m station_pulse --profile stress --seed 48 --no-up --out data/stress/replacement-test/raw --report data/stress/replacement-test/report.json
+python -m detection.session_baseline --replace-rolling --test-db station_pulse_stress48 --false-alert-budget 5 --out data/stress/session-replacement.json
 ```

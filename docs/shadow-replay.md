@@ -34,9 +34,9 @@ The standalone shadow runner wrote 17 candidate alerts from the simulated record
 
 ```sh
 docker compose up -d --wait
-docker compose exec -T db createdb -U fleetpulse fleetpulse_context51
-POSTGRES_DB=fleetpulse_context51 python -m fleetpulse --profile contextual --seed 51 --no-up --out data/shadow/seed51/raw --report data/shadow/seed51/pipeline-report.json
-python -m detection.shadow --simulate-db fleetpulse_context51 --controls data/shadow/seed51/raw/normal_controls.csv --recording data/shadow/seed51/recording.csv --out data/shadow/seed51/replay.json
+docker compose exec -T db createdb -U station_pulse station_pulse_context51
+POSTGRES_DB=station_pulse_context51 python -m station_pulse --profile contextual --seed 51 --no-up --out data/shadow/seed51/raw --report data/shadow/seed51/pipeline-report.json
+python -m detection.shadow --simulate-db station_pulse_context51 --controls data/shadow/seed51/raw/normal_controls.csv --recording data/shadow/seed51/recording.csv --out data/shadow/seed51/replay.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before the pipeline command. Use a new recording path for each export.

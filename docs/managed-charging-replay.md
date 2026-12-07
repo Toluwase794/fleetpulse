@@ -37,9 +37,9 @@ The [expected-power experiment](expected-power.md) carries vehicle requests and 
 
 ```sh
 docker compose up -d --wait
-docker compose exec -T db createdb -U fleetpulse fleetpulse_managed49
-POSTGRES_DB=fleetpulse_managed49 python -m fleetpulse --profile managed --seed 49 --no-up --out data/managed/test/raw --report data/managed/test/report.json
-python -m detection.session_baseline --replace-rolling --test-db fleetpulse_managed49 --controls data/managed/test/raw/normal_controls.csv --false-alert-budget 5 --out data/managed/replay.json
+docker compose exec -T db createdb -U station_pulse station_pulse_managed49
+POSTGRES_DB=station_pulse_managed49 python -m station_pulse --profile managed --seed 49 --no-up --out data/managed/test/raw --report data/managed/test/report.json
+python -m detection.session_baseline --replace-rolling --test-db station_pulse_managed49 --controls data/managed/test/raw/normal_controls.csv --false-alert-budget 5 --out data/managed/replay.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before running the pipeline command.

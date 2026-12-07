@@ -12,19 +12,19 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: fleetpulse
-          POSTGRES_USER: fleetpulse
-          POSTGRES_PASSWORD: fleetpulse
+          POSTGRES_DB: station_pulse
+          POSTGRES_USER: station_pulse
+          POSTGRES_PASSWORD: station_pulse
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U fleetpulse -d fleetpulse"
+          --health-cmd "pg_isready -U station_pulse -d station_pulse"
           --health-interval 2s --health-timeout 3s --health-retries 15
     env:
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PORT: 5432
-      POSTGRES_DB: fleetpulse
-      POSTGRES_USER: fleetpulse
-      POSTGRES_PASSWORD: fleetpulse
+      POSTGRES_DB: station_pulse
+      POSTGRES_USER: station_pulse
+      POSTGRES_PASSWORD: station_pulse
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,8 +35,8 @@ jobs:
       - name: Build and test the normal batch
         if: matrix.batch == 'normal'
         run: |
-          python -m fleetpulse --days 2 --stations 20 --seed 1 --no-up
-          FLEETPULSE_INTEGRATION=1 python -m pytest
+          python -m station_pulse --days 2 --stations 20 --seed 1 --no-up
+          STATION_PULSE_INTEGRATION=1 python -m pytest
       - name: Prove dbt rejects the 5% null-station batch
         if: matrix.batch == 'bad'
         run: |

@@ -6,11 +6,12 @@ create schema if not exists marts;
 create table if not exists raw.charging_events (
     event_id text, station_id text, event_ts text, event_type text, power_kw text,
     energy_kwh text, temp_c text, status text, error_code text, observed_ts text,
-    batch_id bigint default current_setting('fleetpulse.batch_id')::bigint,
+    batch_id bigint default current_setting('station_pulse.batch_id')::bigint,
     ingested_at timestamptz default statement_timestamp()
 );
 
 alter table raw.charging_events
+    alter column batch_id set default current_setting('station_pulse.batch_id')::bigint,
     add column if not exists vehicle_request_kw text,
     add column if not exists site_limit_kw text;
 

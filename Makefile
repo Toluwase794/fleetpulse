@@ -35,7 +35,7 @@ web:
 	npm --prefix web run dev
 
 pipeline:
-	$(PYTHON) -m fleetpulse
+	$(PYTHON) -m station_pulse
 
 test:
 	$(PYTHON) -m pytest

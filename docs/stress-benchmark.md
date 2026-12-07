@@ -25,14 +25,14 @@ The [session-baseline experiment](session-baseline.md) compares the rolling rule
 
 ## Reproduce
 
-Load the original seed-42 benchmark into `fleetpulse` using the [quickstart](../README.md#quickstart), then create two empty databases and run the stress-profile simulations. The same calibration command evaluates both feature variants, freezes the choice on seed 45, and scores seed 46.
+Load the original seed-42 benchmark into `station_pulse` using the [quickstart](../README.md#quickstart), then create two empty databases and run the stress-profile simulations. The same calibration command evaluates both feature variants, freezes the choice on seed 45, and scores seed 46.
 
 ```sh
-docker compose exec -T db createdb -U fleetpulse fleetpulse_stress45
-docker compose exec -T db createdb -U fleetpulse fleetpulse_stress46
-POSTGRES_DB=fleetpulse_stress45 python -m fleetpulse --profile stress --seed 45 --no-up --out data/stress/validation/raw --report data/stress/validation/report.json
-POSTGRES_DB=fleetpulse_stress46 python -m fleetpulse --profile stress --seed 46 --no-up --out data/stress/test/raw --report data/stress/test/report.json
-python -m detection.calibrate --train-db fleetpulse --validation-db fleetpulse_stress45 --test-db fleetpulse_stress46 --false-alert-budget 5 --out data/stress/report.json
+docker compose exec -T db createdb -U station_pulse station_pulse_stress45
+docker compose exec -T db createdb -U station_pulse station_pulse_stress46
+POSTGRES_DB=station_pulse_stress45 python -m station_pulse --profile stress --seed 45 --no-up --out data/stress/validation/raw --report data/stress/validation/report.json
+POSTGRES_DB=station_pulse_stress46 python -m station_pulse --profile stress --seed 46 --no-up --out data/stress/test/raw --report data/stress/test/report.json
+python -m detection.calibrate --train-db station_pulse --validation-db station_pulse_stress45 --test-db station_pulse_stress46 --false-alert-budget 5 --out data/stress/report.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before each pipeline command.

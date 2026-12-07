@@ -1,11 +1,11 @@
-name: fleetpulse
+name: station_pulse
 version: '1.0.0'
 config-version: 2
-profile: fleetpulse
+profile: station_pulse
 model-paths: [models]
 test-paths: [tests]
 models:
-  fleetpulse:
+  station_pulse:
     +materialized: table
     staging:
       +schema: staging

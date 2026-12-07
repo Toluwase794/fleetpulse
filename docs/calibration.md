@@ -27,14 +27,14 @@ The [gradual power loss benchmark](stress-benchmark.md) tests subtler failures a
 
 ## Reproduce
 
-Load the default seed-42 benchmark into `fleetpulse` per the [quickstart](../README.md#quickstart). Create two empty PostgreSQL databases. Run each experiment seed in its own database and output directory.
+Load the default seed-42 benchmark into `station_pulse` per the [quickstart](../README.md#quickstart). Create two empty PostgreSQL databases. Run each experiment seed in its own database and output directory.
 
 ```sh
-docker compose exec -T db createdb -U fleetpulse fleetpulse_validation43
-docker compose exec -T db createdb -U fleetpulse fleetpulse_test44
-POSTGRES_DB=fleetpulse_validation43 python -m fleetpulse --no-up --seed 43 --out data/calibration/validation/raw --report data/calibration/validation/report.json
-POSTGRES_DB=fleetpulse_test44 python -m fleetpulse --no-up --seed 44 --out data/calibration/test/raw --report data/calibration/test/report.json
-python -m detection.calibrate --train-db fleetpulse --validation-db fleetpulse_validation43 --test-db fleetpulse_test44 --false-alert-budget 5 --out data/calibration/report.json
+docker compose exec -T db createdb -U station_pulse station_pulse_validation43
+docker compose exec -T db createdb -U station_pulse station_pulse_test44
+POSTGRES_DB=station_pulse_validation43 python -m station_pulse --no-up --seed 43 --out data/calibration/validation/raw --report data/calibration/validation/report.json
+POSTGRES_DB=station_pulse_test44 python -m station_pulse --no-up --seed 44 --out data/calibration/test/raw --report data/calibration/test/report.json
+python -m detection.calibrate --train-db station_pulse --validation-db station_pulse_validation43 --test-db station_pulse_test44 --false-alert-budget 5 --out data/calibration/report.json
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before each corresponding pipeline command. Pass the three explicit database names to the calibration command.

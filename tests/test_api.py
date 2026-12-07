@@ -6,7 +6,7 @@ import pytest
 from api.main import app
 
 pytestmark = pytest.mark.skipif(
-    os.getenv("FLEETPULSE_INTEGRATION") != "1", reason="Set FLEETPULSE_INTEGRATION=1 for a loaded database"
+    os.getenv("STATION_PULSE_INTEGRATION") != "1", reason="Set STATION_PULSE_INTEGRATION=1 for a loaded database"
 )
 
 
