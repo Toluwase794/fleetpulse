@@ -1,0 +1,513 @@
+{
+  "source": "simulated_recording",
+  "database": "fleetpulse_context51",
+  "max_target_age_minutes": 5,
+  "forced_outages": [
+    {
+      "station": "ST-0001",
+      "control": "charge_taper",
+      "start": "2025-01-21T10:00:00+00:00",
+      "end": "2025-01-21T10:25:00+00:00"
+    },
+    {
+      "station": "ST-0011",
+      "control": "commanded_limit",
+      "start": "2025-01-23T17:10:00+00:00",
+      "end": "2025-01-23T17:55:00+00:00"
+    }
+  ],
+  "scenarios": {
+    "clean": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 129595
+      },
+      "proposed_alerts": 17,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 30.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        }
+      ]
+    },
+    "missing": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 127014,
+        "missing": 2581
+      },
+      "proposed_alerts": 17,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 30.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        }
+      ]
+    },
+    "stale": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 127018,
+        "stale": 2577
+      },
+      "proposed_alerts": 17,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 30.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        }
+      ]
+    },
+    "noisy": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 129595
+      },
+      "proposed_alerts": 17,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 35.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 10.0
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 25.0
+        }
+      ]
+    },
+    "mixed": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 124437,
+        "stale": 2577,
+        "missing": 2581
+      },
+      "proposed_alerts": 17,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 35.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 10.0
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 25.0
+        }
+      ]
+    },
+    "fault_dropout": {
+      "target_status": {
+        "not_charging": 731406,
+        "usable": 129581,
+        "missing": 5,
+        "stale": 9
+      },
+      "proposed_alerts": 15,
+      "replacement": {
+        "overall": {
+          "incidents": 30,
+          "tp": 28,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1": 0.9655172413793104,
+          "median_delay_minutes": 17.5
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 17,
+            "tp": 15,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.8823529411764706,
+            "f1": 0.9375,
+            "median_delay_minutes": 30.0
+          },
+          "overheat": {
+            "incidents": 7,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "faults_starting_during_controls": [
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-21T10:00:00+00:00",
+          "detected_during_fault_and_control": false,
+          "delay_minutes": null
+        },
+        {
+          "station": "ST-0001",
+          "control": "charge_taper",
+          "start": "2025-01-25T10:00:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 15.0
+        },
+        {
+          "station": "ST-0011",
+          "control": "commanded_limit",
+          "start": "2025-01-23T17:10:00+00:00",
+          "detected_during_fault_and_control": false,
+          "delay_minutes": null
+        },
+        {
+          "station": "ST-0031",
+          "control": "commanded_limit",
+          "start": "2025-01-27T17:10:00+00:00",
+          "detected_during_fault_and_control": true,
+          "delay_minutes": 20.0
+        }
+      ]
+    }
+  }
+}

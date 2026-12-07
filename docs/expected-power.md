@@ -20,7 +20,7 @@ The holdout is days 21–30 of seed 50 across 300 stations, with a budget of fiv
 
 The expected-power detector caught both taper faults in 15 minutes and both site-limit faults in 20 minutes. It produced zero false power-loss alerts across 6,633 taper windows and 157 effective site-limit windows. The retained heartbeat-gap rule produced the only false alert. All 131,133 staged charging heartbeats in the holdout carried both targets. See the [full report](expected-power-results.json) for per-incident scores.
 
-The next check is to replay missing, stale, and noisy targets. Use that replay to define when the rule can trust a target, then run the detector in shadow mode against recorded station telemetry before enabling operator alerts.
+The [target reliability and shadow replay](shadow-replay.md) checks missing, stale, and noisy targets and shows how to run the detector on a timestamped recording.
 
 ## Reproduce
 

@@ -140,6 +140,8 @@ The [managed charging replay](docs/managed-charging-replay.md#results) exposed a
 
 On fresh seed 50, the [expected-power rule](docs/expected-power.md#results) matched all 29 incidents with one false alert. It detected all four faults that started during taper or a site limit while those controls were still active.
 
+On seed 51, the [shadow replay](docs/shadow-replay.md#results) matched all 30 incidents with zero false alerts under mixed missing, stale, and noisy targets. Two forced outages spanning entire faults masked those two incidents.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.

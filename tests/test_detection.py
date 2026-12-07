@@ -1,4 +1,7 @@
 from datetime import datetime, timedelta, timezone
+import csv
+
+import pytest
 
 from detection.calibrate import above_threshold, select_threshold
 from detection.control_replay import false_alert_context
@@ -6,6 +9,7 @@ from detection.evaluate import score
 from detection.expected_power import expected_alert_times, faults_during_controls
 from detection.rules import station_alerts
 from detection.session_baseline import charging_sessions, results, select_policy, session_alerts
+from detection.shadow import FIELDS, Heartbeat, read_recording, run_shadow, target_status
 
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
@@ -133,3 +137,38 @@ def test_control_fault_needs_alert_before_fault_and_control_end():
     controls = {"A": [("charge_taper", at(5), at(25))], "B": [("commanded_limit", at(0), at(20))]}
     matches = faults_during_controls(incidents, alerts, controls)
     assert [row["detected_during_fault_and_control"] for row in matches] == [True, False]
+
+
+def test_shadow_rejects_old_future_and_missing_targets_and_resets_persistence():
+    def reading(minute, request_time, limit_time):
+        return Heartbeat("A", at(minute), 20, "charging", 50, 40, request_time, limit_time)
+
+    points = [
+        reading(0, at(0), at(0)),
+        reading(5, at(0), at(5)),  # A target exactly one heartbeat old is usable.
+        reading(10, at(0), at(10)),
+        reading(15, at(15), at(20)),
+        reading(20, None, at(20)),
+        reading(25, at(25), at(25)),
+        reading(30, at(30), at(30)),
+        reading(35, at(35), at(35)),
+    ]
+    counts, alerts = run_shadow(points)
+    assert counts == {"usable": 5, "stale": 1, "future": 1, "missing": 1}
+    assert alerts == [("A", at(35), "expected_power", "power_drop")]
+
+
+def test_shadow_rejects_nonfinite_targets_and_treats_zero_as_inactive():
+    assert target_status(Heartbeat("A", at(0), 0, "charging", float("inf"), 40, at(0), at(0))) == "invalid"
+    assert target_status(Heartbeat("A", at(0), 0, "charging", 50, 0, at(0), at(0))) == "zero_target"
+
+
+def test_shadow_csv_preserves_independent_target_timestamps_and_rejects_duplicate_heartbeats(tmp_path):
+    path = tmp_path / "recording.csv"
+    row = ("A", at(5).isoformat(), 40, "charging", 50, 40, at(0).isoformat(), at(5).isoformat())
+    with path.open("w", newline="") as handle:
+        csv.writer(handle).writerows((FIELDS, row, row))
+    points = read_recording(path)
+    assert next(points) == Heartbeat("A", at(5), 40, "charging", 50, 40, at(0), at(5))
+    with pytest.raises(ValueError, match="remove duplicate heartbeats"):
+        next(points)
