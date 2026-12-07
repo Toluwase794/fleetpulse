@@ -48,7 +48,7 @@ The 54 persistent shortfalls are the starting point for operator review. These c
 
 The pilot needs an operator-provided recording with delivered power, vehicle request, and commanded limit. Record separate UTC timestamps from the two target sources. Include charger status transitions and service or incident references keyed to connector and time so a reviewer can label the flags.
 
-Replay the [timestamped recording](shadow-replay.md#reproduce) with operator notifications disabled. Check usable target coverage and prolonged gaps. Use the incident records to review candidate alerts and look for faults that the detector missed before deciding whether to enable notifications.
+The [pilot runner](pilot.md) combines a timestamped recording with status or service intervals and reports target coverage, candidate overlaps, and unflagged operator-confirmed fault intervals.
 
 ## Reproduce
 

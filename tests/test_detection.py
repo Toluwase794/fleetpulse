@@ -7,6 +7,7 @@ from detection.calibrate import above_threshold, select_threshold
 from detection.control_replay import false_alert_context
 from detection.evaluate import score
 from detection.expected_power import expected_alert_times, faults_during_controls
+from detection.pilot import LOG_FIELDS, pilot
 from detection.rules import station_alerts
 from detection.session_baseline import charging_sessions, results, select_policy, session_alerts
 from detection.shadow import FIELDS, Heartbeat, read_recording, run_shadow, target_status
@@ -172,3 +173,32 @@ def test_shadow_csv_preserves_independent_target_timestamps_and_rejects_duplicat
     assert next(points) == Heartbeat("A", at(5), 40, "charging", 50, 40, at(0), at(5))
     with pytest.raises(ValueError, match="remove duplicate heartbeats"):
         next(points)
+
+
+def test_operator_pilot_joins_by_connector_and_reports_unmatched_confirmed_faults(tmp_path):
+    recording, log = tmp_path / "heartbeats.csv", tmp_path / "log.csv"
+    with recording.open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(FIELDS)
+        for minute in range(0, 41, 5):
+            stamp = at(minute).isoformat()
+            if minute < 20:
+                writer.writerow(("A", stamp, 20 if minute < 15 else 45, "charging",
+                                 50, 50, at(minute - 1).isoformat(), stamp))
+            else:
+                writer.writerow(("A", stamp, 20, "charging", None, 50, None, stamp))
+    with log.open("w", newline="") as handle:
+        csv.writer(handle).writerows([
+            LOG_FIELDS,
+            ("A", at(10).isoformat(), at(15).isoformat(), "limit", "expected_behavior", "review-1"),
+            ("A", at(20).isoformat(), at(35).isoformat(), "fault", "confirmed_power_fault", "review-2"),
+            ("B", at(10).isoformat(), at(15).isoformat(), "fault", "confirmed_power_fault", "review-3"),
+        ])
+
+    report = pilot(recording, log)
+    assert report["connector_coverage"]["A"]["usable_target_fraction"] == 4 / 9
+    assert report["candidate_count"] == 1
+    assert report["candidate_alerts"][0]["overlapping_log_entries"] == [
+        {"event_code": "limit", "assessment": "expected_behavior", "reference": "review-1"},
+    ]
+    assert [item["reference"] for item in report["confirmed_fault_intervals_without_candidates"]] == ["review-2"]
