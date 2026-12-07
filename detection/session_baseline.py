@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import median
 
 from detection.alerts import holdout_start
+from detection.control_replay import false_alert_context, read_controls
 from detection.evaluate import EARLY, LATE, holdout_labels, match_alerts, score
 from detection.rules import SILENCE, STEP
 from ingest.db import connect
@@ -146,16 +147,31 @@ def results(incidents, rules, candidate, budget, *, replace_rolling=False):
     return report
 
 
-def replacement_experiment(test_db, budget):
+def replacement_experiment(test_db, budget, controls_path=None):
     if budget < 0:
         raise ValueError("The false-alert budget must be nonnegative")
     incidents, rules, candidates = read_holdout(test_db, (VALIDATED_POLICY,))
-    return {
+    candidate = candidates[VALIDATED_POLICY]
+    report = {
         "test_database": test_db,
         "false_alert_budget_per_holdout": budget,
         "frozen_policy": {"loss_percent": VALIDATED_POLICY[0], "consecutive_readings": VALIDATED_POLICY[1]},
-        "test": results(incidents, rules, candidates[VALIDATED_POLICY], budget, replace_rolling=True),
+        "test": results(incidents, rules, candidate, budget, replace_rolling=True),
     }
+    if controls_path is not None:
+        with connect(dbname=test_db) as conn:
+            start = holdout_start(conn)
+        controls, exposures = read_controls(controls_path, start - EARLY, start + timedelta(days=10) + LATE)
+        retained = [alert for alert in rules if alert[3] != "power_drop"]
+        report["healthy_controls"] = {
+            "intervals": exposures,
+            "false_alerts_by_context": {
+                name: false_alert_context(incidents, alerts, controls)
+                for name, alerts in (("rules", rules), ("session_baseline", candidate),
+                                     ("replacement", retained + candidate))
+            },
+        }
+    return report
 
 
 def experiment(validation_db, test_db, budget):
@@ -180,14 +196,17 @@ if __name__ == "__main__":
     parser.add_argument("--replace-rolling", action="store_true",
                         help="Use the previously validated policy in place of the rolling power-drop rule")
     parser.add_argument("--test-db", required=True)
+    parser.add_argument("--controls", type=Path, help="Managed profile control log for false-alert attribution")
     parser.add_argument("--false-alert-budget", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.replace_rolling:
         if args.validation_db:
             parser.error("--replace-rolling uses a frozen policy and does not require a validation database")
-        report = replacement_experiment(args.test_db, args.false_alert_budget)
+        report = replacement_experiment(args.test_db, args.false_alert_budget, args.controls)
     else:
+        if args.controls:
+            parser.error("--controls requires --replace-rolling")
         if not args.validation_db:
             parser.error("--validation-db is required for the additive calibration experiment")
         report = experiment(args.validation_db, args.test_db, args.false_alert_budget)

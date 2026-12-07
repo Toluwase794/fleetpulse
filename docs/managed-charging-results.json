@@ -1,0 +1,178 @@
+{
+  "test_database": "fleetpulse_managed49",
+  "false_alert_budget_per_holdout": 5,
+  "frozen_policy": {
+    "loss_percent": 20,
+    "consecutive_readings": 3
+  },
+  "test": {
+    "policies": {
+      "rules": {
+        "alerts": 6335,
+        "within_budget": false,
+        "overall": {
+          "incidents": 23,
+          "tp": 23,
+          "fp": 6312,
+          "fn": 0,
+          "precision": 0.0036306235201262827,
+          "recall": 1.0,
+          "f1": 0.007234979553318654,
+          "median_delay_minutes": 65.0
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 15,
+            "tp": 15,
+            "fp": 6312,
+            "fn": 0,
+            "precision": 0.002370791844476055,
+            "recall": 1.0,
+            "f1": 0.004730368968779565,
+            "median_delay_minutes": 85.0
+          },
+          "overheat": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      },
+      "session_baseline": {
+        "alerts": 6018,
+        "within_budget": false,
+        "overall": {
+          "incidents": 23,
+          "tp": 15,
+          "fp": 6003,
+          "fn": 8,
+          "precision": 0.0024925224327018943,
+          "recall": 0.6521739130434783,
+          "f1": 0.004966065220989902,
+          "median_delay_minutes": 25.0
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          },
+          "power_drop": {
+            "incidents": 15,
+            "tp": 15,
+            "fp": 6003,
+            "fn": 0,
+            "precision": 0.0024925224327018943,
+            "recall": 1.0,
+            "f1": 0.004972650422675286,
+            "median_delay_minutes": 25.0
+          },
+          "overheat": {
+            "incidents": 4,
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "median_delay_minutes": null
+          }
+        }
+      },
+      "replacement": {
+        "alerts": 6026,
+        "within_budget": false,
+        "overall": {
+          "incidents": 23,
+          "tp": 23,
+          "fp": 6003,
+          "fn": 0,
+          "precision": 0.003816793893129771,
+          "recall": 1.0,
+          "f1": 0.0076045627376425855,
+          "median_delay_minutes": 20.0
+        },
+        "by_incident_type": {
+          "silent": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 10.016666666666667
+          },
+          "power_drop": {
+            "incidents": 15,
+            "tp": 15,
+            "fp": 6003,
+            "fn": 0,
+            "precision": 0.0024925224327018943,
+            "recall": 1.0,
+            "f1": 0.004972650422675286,
+            "median_delay_minutes": 25.0
+          },
+          "overheat": {
+            "incidents": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "median_delay_minutes": 5.0
+          }
+        }
+      }
+    },
+    "additional_power_losses": [],
+    "lost_incidents": []
+  },
+  "healthy_controls": {
+    "intervals": {
+      "charge_taper": 6447,
+      "commanded_limit": 146
+    },
+    "false_alerts_by_context": {
+      "rules": {
+        "charge_taper": 6301,
+        "commanded_limit": 6,
+        "both": 2,
+        "outside_controls": 3
+      },
+      "session_baseline": {
+        "charge_taper": 5990,
+        "commanded_limit": 10,
+        "both": 3,
+        "outside_controls": 0
+      },
+      "replacement": {
+        "charge_taper": 5990,
+        "commanded_limit": 10,
+        "both": 3,
+        "outside_controls": 0
+      }
+    }
+  }
+}

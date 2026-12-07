@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from detection.calibrate import above_threshold, select_threshold
+from detection.control_replay import false_alert_context
 from detection.evaluate import score
 from detection.rules import station_alerts
 from detection.session_baseline import charging_sessions, results, select_policy, session_alerts
@@ -100,3 +101,16 @@ def test_session_replacement_removes_rolling_alerts_and_scores_misses():
     assert (replacement["overall"]["tp"], replacement["overall"]["fp"]) == (3, 1)
     assert [row["station"] for row in report["additional_power_losses"]] == ["A"]
     assert [row["station"] for row in report["lost_incidents"]] == ["B"]
+
+
+def test_healthy_control_attribution_excludes_true_matches_and_respects_end_time():
+    incidents = [("B", "power_drop", at(10), at(30))]
+    alerts = [(station, at(minute), "session_baseline", "power_drop")
+              for station, minute in (("A", 10), ("A", 15), ("A", 25), ("A", 30), ("B", 15))]
+    controls = {
+        "A": [("charge_taper", at(10), at(20)), ("commanded_limit", at(15), at(30))],
+        "B": [("commanded_limit", at(10), at(30))],
+    }
+    assert false_alert_context(incidents, alerts, controls) == {
+        "charge_taper": 1, "commanded_limit": 1, "both": 1, "outside_controls": 1,
+    }

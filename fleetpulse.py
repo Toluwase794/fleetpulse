@@ -8,7 +8,7 @@ from detection import evaluate, model, rules
 from ingest.db import ROOT, connect
 from ingest.load_raw import load
 from ingest.transform import transform
-from simulator.simulate import PROFILES, simulate, simulation_config
+from simulator.simulate import CONTROLS_FILE, PROFILES, simulate, simulation_config
 
 
 def run_pipeline(args):
@@ -31,6 +31,8 @@ def run_pipeline(args):
             raise ValueError(f"Existing simulation in {args.out} uses different parameters")
         if len(list(args.out.glob("events-*.csv"))) != args.days:
             raise ValueError(f"Existing simulation in {args.out} is missing daily files")
+        if args.profile == "managed" and not (args.out / CONTROLS_FILE).is_file():
+            raise ValueError(f"Existing managed simulation in {args.out} is missing its control log")
     else:
         timed("simulate", lambda: simulate(args.out, args.days, args.stations, args.seed, profile=args.profile))
     timed("load", lambda: load(args.out))

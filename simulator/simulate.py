@@ -14,7 +14,9 @@ FIELDS = (
 )
 STEP = timedelta(minutes=5)
 TICKS_PER_DAY = 288
-PROFILES = ("benchmark", "stress")
+PROFILES = ("benchmark", "stress", "managed")
+CONTROLS_FILE = "normal_controls.csv"
+CONTROL_TYPES = ("charge_taper", "commanded_limit")
 
 
 def simulation_config(days, stations, seed, null_rate=None, profile="benchmark"):
@@ -33,12 +35,33 @@ def power_retention(offset, first, end, retained, gradual):
     return 1 + progress * (retained - 1)
 
 
+def managed_power(power, rated, tick, begin, end, day, offset, station_index):
+    remaining = end - tick
+    taper = end - begin >= 10 and 1 <= remaining <= 5
+    if taper:
+        power *= (4 + remaining) / 10
+
+    site_on_limit = (station_index // 5) % 10 == day % 10 and 204 <= offset < 216
+    limit = rated * 0.45
+    limited = site_on_limit and power > limit
+    return limit if limited else power, taper, limited
+
+
+def record_control(controls, station, kind, tick):
+    windows = controls.setdefault((station, kind), [])
+    if windows and windows[-1][1] == tick:
+        windows[-1][1] += 1
+    else:
+        windows.append([tick, tick + 1])
+
+
 def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="benchmark"):
     if days < 1 or stations < 1 or (null_rate is not None and not 0 <= null_rate <= 1):
         raise ValueError("Days and stations must be positive and null rate must be between 0 and 1")
 
     manifest = simulation_config(days, stations, seed, null_rate, profile)
-    stress = profile == "stress"
+    stress = profile in {"stress", "managed"}
+    managed = profile == "managed"
     config = yaml.safe_load(Path(__file__).with_name("config.yaml").read_text())
     if null_rate is not None:
         config["null_station_rate"] = null_rate
@@ -47,7 +70,8 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
     noise = random.Random(seed + 1)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    if any(out.glob("events-*.csv")) or any((out / name).exists() for name in ("stations.csv", "incidents.csv")):
+    metadata = ("stations.csv", "incidents.csv", CONTROLS_FILE)
+    if any(out.glob("events-*.csv")) or any((out / name).exists() for name in metadata):
         raise FileExistsError(f"Use an empty output directory or remove previous simulator files in {out}")
 
     fleet = [
@@ -82,7 +106,8 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
             writer.writerows(rows)
 
     timestamps = [(start + step * STEP).isoformat() for step in range(days * TICKS_PER_DAY + 6)]
-    states = {station[0]: (0, 0.0, 0.0) for station in fleet}
+    states = {station[0]: (0, 0, 0.0, 0.0) for station in fleet}
+    controls = {}
     pending = []
     serial = 0
     for day in range(days):
@@ -111,7 +136,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
                     write(row)
 
             for station_index, (station, _, rated, _) in enumerate(fleet):
-                end, base, energy = states[station]
+                begin, end, base, energy = states[station]
                 schedule = incidents.get((day, station), ())
                 for offset in range(TICKS_PER_DAY):
                     tick = day * TICKS_PER_DAY + offset
@@ -126,6 +151,7 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
                     peak = 96 <= offset < 120 or 204 <= offset < 240
                     if warmup or (not base and rng.random() < daily_demand * (0.055 if peak else 0.017)):
                         if not base:
+                            begin = tick
                             base = rated * rng.uniform(0.56, 0.96)
                             energy = 0
                             if not silent:
@@ -138,6 +164,12 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
                         # Shift the normal charging swing across stations and days.
                         phase = offset / 48 + station_index / 5 + day / 7
                         power *= 0.9 + 0.1 * sin(tau * phase)
+                    if managed and base and not silent:
+                        power, taper, limited = managed_power(power, rated, tick, begin, end, day, offset, station_index)
+                        if taper:
+                            record_control(controls, station, "charge_taper", tick)
+                        if limited:
+                            record_control(controls, station, "commanded_limit", tick)
                     if active_incident and active_incident[2] == "power_drop":
                         first, last, _, retained = active_incident
                         power *= power_retention(offset, first, last, retained, stress)
@@ -152,7 +184,13 @@ def simulate(out, days=30, stations=300, seed=42, null_rate=None, *, profile="be
                         emit(station, rated, tick, "fault", power, 0, temp, "faulted", "CONNECTOR")
                     if not silent:
                         emit(station, rated, tick, "heartbeat", power, 0, temp, status)
-                states[station] = end, base, energy
+                states[station] = begin, end, base, energy
+    if managed:
+        with (out / CONTROLS_FILE).open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(("station_id", "control_type", "start_ts", "end_ts"))
+            writer.writerows((station, kind, timestamps[first], timestamps[last])
+                             for (station, kind), windows in sorted(controls.items()) for first, last in windows)
     (out / "simulation.json").write_text(
         json.dumps(manifest, sort_keys=True) + "\n",
         encoding="utf-8",

@@ -33,7 +33,7 @@ The replacement experiment keeps the validated 20% loss threshold and three cons
 
 The replacement recovered 11 gradual losses and retained every detection made by the existing rules. Its five heartbeat-gap and five overheating detections were all correct. The [machine-readable report](session-replacement-results.json) includes per-incident-type scores and delays. As a regression check, the replacement also matched all 15 abrupt power drops and all 27 incidents overall on the original seed-42 holdout, with zero false alerts.
 
-The next test should add healthy end-of-charge taper and commanded power limits to the simulator. Apply the frozen policy to that replay and count whether normal reductions trigger alerts before promoting the detector.
+The [managed charging replay](managed-charging-replay.md) tests the same frozen policy against normal end-of-charge taper and commanded power limits.
 
 ## Reproduce
 

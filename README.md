@@ -136,6 +136,8 @@ In the [gradual power loss benchmark](docs/stress-benchmark.md), rules matched 4
 
 On fresh stress seed 48, the [session-baseline replacement policy](docs/session-baseline.md#replacement-policy) matched all 23 incidents, including 13 gradual power losses, with zero false alerts. The existing rules matched 12 of 23 with six false alerts.
 
+The [managed charging replay](docs/managed-charging-replay.md#results) exposed a failure mode for the frozen replacement. It raised 6,003 false alerts, including 5,990 during taper-only windows, against a budget of five.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.
