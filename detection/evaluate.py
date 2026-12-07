@@ -13,6 +13,22 @@ LATE = timedelta(minutes=30)
 TYPES = ("silent", "power_drop", "overheat")
 
 
+def holdout_labels(conn, start, end):
+    incidents = conn.execute(
+        "select station_id, incident_type, start_ts, end_ts from ops.incidents_truth "
+        "where start_ts >= %s and start_ts < %s order by station_id, start_ts, incident_type",
+        (start, end),
+    ).fetchall()
+    rules = conn.execute(
+        "select station_id, alert_ts, source, alert_type from ops.alerts "
+        "where source = 'rule' and alert_ts >= %s and alert_ts <= %s",
+        (start - EARLY, end + LATE),
+    ).fetchall()
+    if not incidents or not rules:
+        raise ValueError("The holdout must contain labeled incidents and stored rule alerts.")
+    return incidents, rules
+
+
 def summarize(delays, total, false_positives):
     tp = len(delays)
     precision = tp / (tp + false_positives) if tp + false_positives else None

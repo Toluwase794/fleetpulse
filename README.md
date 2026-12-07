@@ -134,6 +134,8 @@ In the [independent calibration experiment](docs/calibration.md), rules detected
 
 In the [gradual power loss benchmark](docs/stress-benchmark.md), rules matched 4 of 14 gradual power losses and raised three false alerts across the test window. The calibrated model added zero detections within the same budget.
 
+On a fresh stress seed, the [session-baseline detector](docs/session-baseline.md) matched all 11 gradual power losses with zero false alerts. Adding it to the existing rules recovered ten incidents and left the combined policy above budget at eight false alerts.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.

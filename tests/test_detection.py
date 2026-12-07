@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from detection.calibrate import above_threshold, select_threshold
 from detection.evaluate import score
 from detection.rules import station_alerts
+from detection.session_baseline import charging_sessions, select_policy, session_alerts
 
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
@@ -51,3 +52,33 @@ def test_calibration_keeps_tied_scores_together_and_can_abstain():
     threshold, objective = select_threshold(incidents, [], ranked, budget=0)
     assert (threshold, objective) == (None, (0, 0, 0))
     assert above_threshold(ranked, threshold) == []
+
+
+def test_session_baseline_stays_fixed_and_requires_consecutive_readings():
+    samples = [(at(minute), power) for minute, power in
+               [(0, 98), (5, 100), (10, 102), (15, 68), (25, 66), (30, 60), (35, 61),
+                (40, 95), (45, 67), (50, 61), (55, 60)]]
+    assert list(session_alerts(samples, [(30, 2), (30, 3)])) == [
+        ((30, 2), at(30)), ((30, 3), at(35)),
+    ]
+
+
+def test_explicit_session_boundaries_reset_the_baseline():
+    events = [("A", at(minute), event_type, power, status) for minute, event_type, power, status in (
+        (0, "heartbeat", 100, "charging"), (5, "heartbeat", 101, "charging"),
+        (10, "session_end", 0, "idle"), (10, "session_start", 70, "charging"),
+        (10, "heartbeat", 70, "charging"), (15, "heartbeat", 71, "charging"),
+    )]
+    assert list(charging_sessions(events)) == [
+        [(at(0), 100), (at(5), 101)], [(at(10), 70), (at(15), 71)],
+    ]
+
+
+def test_session_policy_shares_the_rules_false_alert_budget():
+    incidents = [("A", "power_drop", at(10), at(30)), ("B", "power_drop", at(10), at(30))]
+    rules = [("X", at(15), "rule", "power_drop")]
+    hit_a = ("A", at(20), "session_baseline", "power_drop")
+    hit_b = ("B", at(20), "session_baseline", "power_drop")
+    false = ("C", at(20), "session_baseline", "power_drop")
+    candidates = {(20, 2): [hit_a, hit_b, false], (30, 3): [hit_a], (35, 3): []}
+    assert select_policy(incidents, rules, candidates, budget=1)[0] == (30, 3)

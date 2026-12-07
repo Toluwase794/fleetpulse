@@ -21,7 +21,7 @@ On validation, the rules matched 18 of 26 incidents, including 8 of 16 gradual p
 
 The rule alerts matched all six heartbeat gaps and all seven overheating incidents. All ten misses were gradual power losses. The median delay among detected power losses was 45 minutes. The [machine-readable report](stress-results.json) provides both splits and the full metrics.
 
-For the next experiment, compare the current rolling baseline with a detector that measures sustained power loss relative to the start of each charging session. Tune on the validation seed and evaluate on a fresh stress seed at the same false-alert budget.
+The [session-baseline experiment](session-baseline.md) compares the rolling rule with a detector that measures sustained power loss relative to the start of each charging session.
 
 ## Reproduce
 

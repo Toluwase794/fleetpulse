@@ -9,7 +9,7 @@ from pathlib import Path
 from sklearn.ensemble import IsolationForest
 
 from detection.alerts import holdout_start
-from detection.evaluate import EARLY, LATE, match_alerts, score
+from detection.evaluate import holdout_labels, match_alerts, score
 from detection.model import MODEL_FEATURES
 from ingest.db import connect
 
@@ -33,20 +33,7 @@ def read_dataset(database, training=False):
             raise ValueError(f"{database} must have a complete 300-station benchmark for the selected window")
         if training:
             return rows
-        incidents = conn.execute(
-            "select station_id, incident_type, start_ts, end_ts from ops.incidents_truth "
-            "where start_ts >= %s and start_ts < %s order by station_id, start_ts, incident_type",
-            (start, end),
-        ).fetchall()
-        if not incidents:
-            raise ValueError(f"{database} has no labeled incidents in days 21–30")
-        rules = conn.execute(
-            "select station_id, alert_ts, source, alert_type from ops.alerts "
-            "where source = 'rule' and alert_ts >= %s and alert_ts <= %s",
-            (start - EARLY, end + LATE),
-        ).fetchall()
-        if not rules:
-            raise ValueError(f"{database} has no stored rule alerts. Run the rules detector first.")
+        incidents, rules = holdout_labels(conn, start, end)
     return rows, incidents, rules
 
 
