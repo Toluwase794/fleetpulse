@@ -142,6 +142,8 @@ On fresh seed 50, the [expected-power rule](docs/expected-power.md#results) matc
 
 On seed 51, the [shadow replay](docs/shadow-replay.md#results) matched all 30 incidents with zero false alerts under mixed missing, stale, and noisy targets. Two forced outages spanning entire faults masked those two incidents.
 
+The [commercial charger replay](docs/field-shadow.md) produced 132 candidate alerts from 12,362 sampled readings on two CCS connectors. The public recording supports candidate review and uses a shared timestamp for both targets.
+
 ### Résumé bullets
 
 - Built a Python, PostgreSQL, and dbt ELT pipeline that processed 2.72 million simulated EV telemetry events from 300 charging stations and served the results through FastAPI and React.
