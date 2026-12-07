@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from detection.calibrate import above_threshold, select_threshold
 from detection.control_replay import false_alert_context
 from detection.evaluate import score
+from detection.expected_power import expected_alert_times, faults_during_controls
 from detection.rules import station_alerts
 from detection.session_baseline import charging_sessions, results, select_policy, session_alerts
 
@@ -114,3 +115,21 @@ def test_healthy_control_attribution_excludes_true_matches_and_respects_end_time
     assert false_alert_context(incidents, alerts, controls) == {
         "charge_taper": 1, "commanded_limit": 1, "both": 1, "outside_controls": 1,
     }
+
+
+def test_expected_power_tracks_requests_and_limits_and_resets_when_context_is_missing():
+    rows = [("A", at(minute), power, "charging", request, limit)
+            for minute, power, request, limit in (
+                (0, 80, 80, 100), (5, 50, 50, 100), (10, 40, 50, 40), (15, 35, 35, 40),
+                (20, 20, 50, 40), (25, 20, None, 40), (30, 20, 50, 40),
+                (35, 20, 50, 40), (40, 20, 50, 40), (45, 20, 50, 40),
+            )]
+    assert list(expected_alert_times(rows)) == [at(40)]
+
+
+def test_control_fault_needs_alert_before_fault_and_control_end():
+    incidents = [("A", "power_drop", at(10), at(25)), ("B", "power_drop", at(10), at(25))]
+    alerts = [("A", at(20), "expected_power", "power_drop"), ("B", at(20), "expected_power", "power_drop")]
+    controls = {"A": [("charge_taper", at(5), at(25))], "B": [("commanded_limit", at(0), at(20))]}
+    matches = faults_during_controls(incidents, alerts, controls)
+    assert [row["detected_during_fault_and_control"] for row in matches] == [True, False]

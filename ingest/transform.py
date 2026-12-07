@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from psycopg.types.json import Jsonb
 
 from ingest.db import ROOT, connect
+from ingest.load_raw import initialize_schema
 
 
 def run_dbt(target, args):
@@ -35,6 +36,7 @@ def results(path, item_type):
 def transform(full_refresh=False):
     with TemporaryDirectory() as directory, connect(autocommit=True) as conn:
         conn.execute("select pg_advisory_lock(81611)")
+        initialize_schema(conn)
         target = Path(directory)
         freshness = run_dbt(target, ["source", "freshness"])
         checks = results(target / "sources.json", "source")

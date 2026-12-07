@@ -31,7 +31,7 @@ The holdout included 6,447 taper windows and 146 effective site-limit windows. B
 
 The matching metric uses station and time windows, so an alert near an injected fault can match even if a healthy control is active at the same time. The [full report](managed-charging-results.json) contains incident and control counts.
 
-The next experiment should carry charger requests and site limits into telemetry, then compare delivered power with the lower of those two values. Evaluate healthy reductions and failures that overlap an active control in the same replay, using the five-false-alert budget as the promotion gate.
+The [expected-power experiment](expected-power.md) carries vehicle requests and site limits into telemetry and evaluates failures that overlap those controls.
 
 ## Reproduce
 

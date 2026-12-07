@@ -1,14 +1,24 @@
 import argparse
+import csv
 from pathlib import Path
 
 from ingest.db import connect
+from simulator.simulate import CONTEXT_FIELDS, FIELDS
 
 SOURCES = {
     "stations.csv": "raw.stations (station_id, station_type, rated_kw, site)",
     "incidents.csv": "ops.incidents_truth (station_id, incident_type, start_ts, end_ts)",
 }
-EVENTS = ("raw.charging_events (event_id, station_id, event_ts, event_type, power_kw, "
-          "energy_kwh, temp_c, status, error_code, observed_ts)")
+def event_table(path):
+    with path.open(encoding="utf-8", newline="") as handle:
+        fields = tuple(next(csv.reader(handle), ()))
+    if fields not in (FIELDS, FIELDS + CONTEXT_FIELDS):
+        raise ValueError(f"Unrecognized event CSV header in {path}")
+    return f"raw.charging_events ({', '.join(fields)})"
+
+
+def initialize_schema(conn):
+    conn.execute(Path(__file__).with_name("schema.sql").read_text())
 
 
 def load(directory):
@@ -19,7 +29,7 @@ def load(directory):
     with connect(autocommit=True) as conn:
         conn.execute("select pg_advisory_lock(81611)")
         with conn.transaction():
-            conn.execute(Path(__file__).with_name("schema.sql").read_text())
+            initialize_schema(conn)
         for path in [*(directory / name for name in SOURCES), *events]:
             with conn.transaction(), conn.cursor() as cur:
                 # The unique manifest claim and COPY commit together, including on retries.
@@ -30,7 +40,7 @@ def load(directory):
                 if not batch:
                     continue
                 cur.execute("select set_config('fleetpulse.batch_id', %s, true)", (str(batch[0]),))
-                table = SOURCES.get(path.name, EVENTS)
+                table = SOURCES.get(path.name) or event_table(path)
                 with path.open("rb") as handle:
                     with cur.copy(f"copy {table} from stdin with (format csv, header match)") as copy:
                         while chunk := handle.read(1024 * 1024):

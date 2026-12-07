@@ -10,6 +10,10 @@ create table if not exists raw.charging_events (
     ingested_at timestamptz default statement_timestamp()
 );
 
+alter table raw.charging_events
+    add column if not exists vehicle_request_kw text,
+    add column if not exists site_limit_kw text;
+
 create table if not exists raw.load_batches (
     batch_id bigint generated always as identity primary key,
     source_file text unique not null,

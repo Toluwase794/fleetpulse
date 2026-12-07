@@ -4,17 +4,17 @@ import json
 
 import pytest
 
-from simulator.simulate import CONTROLS_FILE, managed_power, power_retention, simulate
+from simulator.simulate import CONTEXT_FIELDS, CONTROLS_FILE, managed_power, power_retention, simulate
 
 
-@pytest.mark.parametrize("profile", ["benchmark", "stress", "managed"])
+@pytest.mark.parametrize("profile", ["benchmark", "stress", "managed", "contextual"])
 def test_same_seed_produces_identical_files(tmp_path, profile):
     first, second = tmp_path / "first", tmp_path / "second"
     for directory in (first, second):
         simulate(directory, days=2, stations=20, seed=1, profile=profile)
     expected = {"stations.csv", "incidents.csv", "events-2025-01-01.csv",
                 "events-2025-01-02.csv", "simulation.json"}
-    if profile == "managed":
+    if profile in {"managed", "contextual"}:
         expected.add(CONTROLS_FILE)
     assert {path.name for path in first.iterdir()} == expected
     assert {path.name for path in second.iterdir()} == expected
@@ -30,11 +30,16 @@ def test_same_seed_produces_identical_files(tmp_path, profile):
         for drop in drops:
             duration = datetime.fromisoformat(drop["end_ts"]) - datetime.fromisoformat(drop["start_ts"])
             assert timedelta(hours=1) <= duration <= timedelta(hours=2)
-    if profile == "managed":
+    if profile in {"managed", "contextual"}:
         with (first / CONTROLS_FILE).open(newline="") as handle:
             windows = list(csv.DictReader(handle))
         assert {window["control_type"] for window in windows} == {"charge_taper", "commanded_limit"}
         assert all(window["start_ts"] < window["end_ts"] for window in windows)
+    if profile == "contextual":
+        with (first / "events-2025-01-01.csv").open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        charging = next(row for row in rows if row["event_type"] == "heartbeat" and row["status"] == "charging")
+        assert all(float(charging[field]) > 0 for field in CONTEXT_FIELDS)
 
 
 def test_gradual_loss_reaches_the_same_endpoint_as_a_step_drop():

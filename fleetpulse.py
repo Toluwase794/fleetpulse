@@ -31,8 +31,8 @@ def run_pipeline(args):
             raise ValueError(f"Existing simulation in {args.out} uses different parameters")
         if len(list(args.out.glob("events-*.csv"))) != args.days:
             raise ValueError(f"Existing simulation in {args.out} is missing daily files")
-        if args.profile == "managed" and not (args.out / CONTROLS_FILE).is_file():
-            raise ValueError(f"Existing managed simulation in {args.out} is missing its control log")
+        if args.profile in {"managed", "contextual"} and not (args.out / CONTROLS_FILE).is_file():
+            raise ValueError(f"Existing simulation in {args.out} is missing its control log")
     else:
         timed("simulate", lambda: simulate(args.out, args.days, args.stations, args.seed, profile=args.profile))
     timed("load", lambda: load(args.out))
