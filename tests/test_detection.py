@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from detection.calibrate import above_threshold, select_threshold
 from detection.evaluate import score
 from detection.rules import station_alerts
-from detection.session_baseline import charging_sessions, select_policy, session_alerts
+from detection.session_baseline import charging_sessions, results, select_policy, session_alerts
 
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
@@ -82,3 +82,21 @@ def test_session_policy_shares_the_rules_false_alert_budget():
     false = ("C", at(20), "session_baseline", "power_drop")
     candidates = {(20, 2): [hit_a, hit_b, false], (30, 3): [hit_a], (35, 3): []}
     assert select_policy(incidents, rules, candidates, budget=1)[0] == (30, 3)
+
+
+def test_session_replacement_removes_rolling_alerts_and_scores_misses():
+    incidents = [("A", "power_drop", at(10), at(30)), ("B", "power_drop", at(10), at(30)),
+                 ("C", "silent", at(10), at(30)), ("D", "overheat", at(10), at(30))]
+    rules = [("B", at(20), "rule", "power_drop"), ("X", at(20), "rule", "power_drop"),
+             ("C", at(20), "rule", "silent"), ("D", at(20), "rule", "overheat"),
+             ("Y", at(20), "rule", "silent")]
+    candidate = [("A", at(25), "session_baseline", "power_drop")]
+
+    report = results(incidents, rules, candidate, budget=1, replace_rolling=True)
+
+    assert report["policies"]["rules"]["within_budget"] is False
+    replacement = report["policies"]["replacement"]
+    assert replacement["within_budget"] is True
+    assert (replacement["overall"]["tp"], replacement["overall"]["fp"]) == (3, 1)
+    assert [row["station"] for row in report["additional_power_losses"]] == ["A"]
+    assert [row["station"] for row in report["lost_incidents"]] == ["B"]

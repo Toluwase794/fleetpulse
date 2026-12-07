@@ -134,7 +134,7 @@ In the [independent calibration experiment](docs/calibration.md), rules detected
 
 In the [gradual power loss benchmark](docs/stress-benchmark.md), rules matched 4 of 14 gradual power losses and raised three false alerts across the test window. The calibrated model added zero detections within the same budget.
 
-On a fresh stress seed, the [session-baseline detector](docs/session-baseline.md) matched all 11 gradual power losses with zero false alerts. Adding it to the existing rules recovered ten incidents and left the combined policy above budget at eight false alerts.
+On fresh stress seed 48, the [session-baseline replacement policy](docs/session-baseline.md#replacement-policy) matched all 23 incidents, including 13 gradual power losses, with zero false alerts. The existing rules matched 12 of 23 with six false alerts.
 
 ### Résumé bullets
 

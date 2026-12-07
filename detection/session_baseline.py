@@ -16,6 +16,7 @@ from ingest.db import connect
 LOSS_PERCENTAGES = range(20, 61, 5)
 CONSECUTIVE_READINGS = (2, 3, 4)
 POLICIES = tuple(product(LOSS_PERCENTAGES, CONSECUTIVE_READINGS))
+VALIDATED_POLICY = (20, 3)
 
 
 def charging_sessions(rows):
@@ -120,19 +121,41 @@ def select_policy(incidents, rules, candidates, budget):
     return selected, grid
 
 
-def results(incidents, rules, candidate, budget):
+def results(incidents, rules, candidate, budget, *, replace_rolling=False):
+    retained = [alert for alert in rules if alert[3] != "power_drop"] if replace_rolling else rules
+    combined_alerts = retained + candidate
     baseline, _ = match_alerts(incidents, rules)
-    combined, _ = match_alerts(incidents, rules + candidate)
+    combined, _ = match_alerts(incidents, combined_alerts)
     extra = power_loss_hits(incidents, combined) - power_loss_hits(incidents, baseline)
     metrics = {}
-    for name, alerts in (("rules", rules), ("session_baseline", candidate), ("combined", rules + candidate)):
+    policy_name = "replacement" if replace_rolling else "combined"
+    for name, alerts in (("rules", rules), ("session_baseline", candidate), (policy_name, combined_alerts)):
         scored = score(incidents, alerts)
         metrics[name] = {"alerts": len(alerts), "within_budget": scored["overall"]["fp"] <= budget, **scored}
-    return {"policies": metrics, "additional_power_losses": [
+    report = {"policies": metrics, "additional_power_losses": [
         {"station": incidents[i][0], "start": incidents[i][2].astimezone(timezone.utc).isoformat(),
          "delay_minutes": combined[i]}
         for i in sorted(extra)
     ]}
+    if replace_rolling:
+        report["lost_incidents"] = [
+            {"station": incidents[i][0], "type": incidents[i][1],
+             "start": incidents[i][2].astimezone(timezone.utc).isoformat()}
+            for i in sorted(baseline.keys() - combined.keys())
+        ]
+    return report
+
+
+def replacement_experiment(test_db, budget):
+    if budget < 0:
+        raise ValueError("The false-alert budget must be nonnegative")
+    incidents, rules, candidates = read_holdout(test_db, (VALIDATED_POLICY,))
+    return {
+        "test_database": test_db,
+        "false_alert_budget_per_holdout": budget,
+        "frozen_policy": {"loss_percent": VALIDATED_POLICY[0], "consecutive_readings": VALIDATED_POLICY[1]},
+        "test": results(incidents, rules, candidates[VALIDATED_POLICY], budget, replace_rolling=True),
+    }
 
 
 def experiment(validation_db, test_db, budget):
@@ -153,12 +176,22 @@ def experiment(validation_db, test_db, budget):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--validation-db", required=True)
+    parser.add_argument("--validation-db")
+    parser.add_argument("--replace-rolling", action="store_true",
+                        help="Use the previously validated policy in place of the rolling power-drop rule")
     parser.add_argument("--test-db", required=True)
     parser.add_argument("--false-alert-budget", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    report = experiment(args.validation_db, args.test_db, args.false_alert_budget)
+    if args.replace_rolling:
+        if args.validation_db:
+            parser.error("--replace-rolling uses a frozen policy and does not require a validation database")
+        report = replacement_experiment(args.test_db, args.false_alert_budget)
+    else:
+        if not args.validation_db:
+            parser.error("--validation-db is required for the additive calibration experiment")
+        report = experiment(args.validation_db, args.test_db, args.false_alert_budget)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Selected {report['selected_policy']}. Report: {args.out}")
+    policy = report.get("frozen_policy", report.get("selected_policy"))
+    print(f"Evaluated policy {policy}. Report: {args.out}")

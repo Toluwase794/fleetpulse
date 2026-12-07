@@ -22,7 +22,18 @@ Validation selected a 20% loss for three consecutive readings. The candidate mat
 
 The candidate caught ten power losses missed by the existing rules, with a median power-loss detection delay of 45 minutes. The existing rules contributed seven false power-drop alerts and one false heartbeat-gap alert. The combined policy therefore exceeded the budget even though the candidate emitted zero false alerts. The [machine-readable report](session-baseline-results.json) includes the validation grid, metrics by incident type, and the extra detections.
 
-The next experiment should substitute the session-baseline detector for the rolling power-drop rule while keeping heartbeat-gap and overheating detection. Score that policy on a new stress seed with the same false-alert budget.
+## Replacement policy
+
+The replacement experiment keeps the validated 20% loss threshold and three consecutive readings. It uses session-baseline alerts for power loss and retains existing heartbeat-gap and overheating alerts. The original rules serve as the reference on stress seed 48, days 21–30, with the same budget of five false alerts. The report records both extra detections and incidents lost relative to the existing rules.
+
+| Policy on stress seed 48 | Incidents matched | Gradual power losses matched | False alerts | Median power-loss delay |
+| --- | ---: | ---: | ---: | ---: |
+| Existing rules | 12 / 23 | 2 / 13 | 6 | 60 min |
+| Replacement | 23 / 23 | 13 / 13 | 0 | 55 min |
+
+The replacement recovered 11 gradual losses and retained every detection made by the existing rules. Its five heartbeat-gap and five overheating detections were all correct. The [machine-readable report](session-replacement-results.json) includes per-incident-type scores and delays. As a regression check, the replacement also matched all 15 abrupt power drops and all 27 incidents overall on the original seed-42 holdout, with zero false alerts.
+
+The next test should add healthy end-of-charge taper and commanded power limits to the simulator. Apply the frozen policy to that replay and count whether normal reductions trigger alerts before promoting the detector.
 
 ## Reproduce
 
@@ -35,3 +46,11 @@ python -m detection.session_baseline --validation-db fleetpulse_stress45 --test-
 ```
 
 On PowerShell, set `$env:POSTGRES_DB` before running the pipeline command.
+
+To test the frozen replacement policy on seed 48, use a separate database and the `--replace-rolling` flag.
+
+```sh
+docker compose exec -T db createdb -U fleetpulse fleetpulse_stress48
+POSTGRES_DB=fleetpulse_stress48 python -m fleetpulse --profile stress --seed 48 --no-up --out data/stress/replacement-test/raw --report data/stress/replacement-test/report.json
+python -m detection.session_baseline --replace-rolling --test-db fleetpulse_stress48 --false-alert-budget 5 --out data/stress/session-replacement.json
+```
